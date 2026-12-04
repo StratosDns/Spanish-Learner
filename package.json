@@ -1,0 +1,15 @@
+{
+  "name": "camino-al-b2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A complete self-study Spanish course for English speakers, from A1 to B2 (CEFR).",
+  "scripts": {
+    "build": "node tools/build.js",
+    "config:local": "node tools/build.js --local",
+    "test": "node tools/test-morph.js && node tools/validate.js",
+    "validate": "node tools/validate.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

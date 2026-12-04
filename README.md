@@ -1,0 +1,87 @@
+# Camino al B2: Spanish from A1 to B2
+
+A complete, self-contained Spanish course for English speakers that runs locally in your browser.
+It takes a learner from zero to upper-intermediate (B2), following the CEFR and the Instituto Cervantes curriculum.
+
+## How to start (locally)
+- **Easiest:** double-click `start.bat`. It starts a small local server (Python) and opens http://localhost:8765.
+- **Alternative:** open `index.html` directly in Chrome or Edge. Most features work from `file://`.
+- Use **Chrome or Edge** for the best Spanish voices and for speech recognition (shadowing with 🎤).
+- For good audio on Windows, install a Spanish voice: *Settings → Time & language → Speech → Add voices → Español*.
+
+## What's inside
+- **48 units** (12 per level: A1, A2, B1, B2), each designed as one week of study (8–16 h)
+- **2,700+ vocabulary items** with audio, flashcards and quizzes, plus a **spaced-repetition review deck**
+- **~145 grammar lessons** with tables and audio examples, and **3,500+ exercises** (fill-in, multiple choice, translation, word order, error correction)
+- **48 graded readings** with tap-to-translate and comprehension questions
+- **48 listening dialogues** (text-to-speech) with questions, dictation and shadowing
+- **48 writing & speaking tasks** with model answers and self-check lists
+- Auto-generated **unit tests** (80% unlocks the next unit), **level exams** (75% unlocks the next level) and a **placement check**
+- **Word forms** (top menu): type any verb, noun or adjective to see its English translation and every form of it, each with an English equivalent:
+  - verbs: all indicative, subjunctive and imperative tenses (including compound and literary ones), every person, *vos* forms, gerund, participle, reflexive forms; irregular forms are highlighted
+  - nouns: gender, articles, plural, the other-gender form, diminutive and augmentative
+  - adjectives: the four agreement forms, comparatives, superlatives (*-ísimo*), the adverb (*-mente*)
+  - you can also type an inflected form (*tuviera, lápices, altas*) to find its dictionary form. Reading pop-ups and the dictionary link straight to it
+- Dashboard with a daily plan, streaks, study-time tracking, progress statistics, a grammar reference and a course dictionary
+- Progress is saved in your browser. With an account (optional), it syncs to the cloud and across devices. **Settings → Backup** exports a copy.
+
+Realistic time to B2: about 11–12 months at 1.5–2 hours a day (about 550–650 hours).
+
+## Deployment (GitHub → Vercel + Supabase)
+The site is static: no framework and no dependencies. The only build step (`npm run build`) copies the site into `dist/` and
+writes `dist/js/config.js` with the public Supabase settings. Without Supabase variables the site still works: accounts
+are simply hidden and progress stays in the browser.
+
+1. **Supabase**: create a project. In **SQL Editor**, run `database/000_init.sql` once, then any later migrations
+   (`database/001_*.sql`, `002_*.sql`, …) in order. The `database/` folder is git-ignored, so keep a private copy.
+   See `database/README.md` for conventions.
+2. **Supabase → Authentication → URL Configuration**: set *Site URL* to the Vercel production URL. Add your preview
+   URLs and `http://localhost:8765` as redirect URLs.
+3. **GitHub**: push this folder. `.gitignore` excludes `database/`, `dist/`, `js/config.js`, `.env*` and local tool folders.
+4. **Vercel**: import the repo. Settings come from `vercel.json` (build `npm run build`, output `dist`, security headers).
+   Add the environment variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the public anon or publishable key), or connect
+   the Supabase integration, which sets them automatically. The build **fails on purpose** if it receives a
+   service_role or secret key.
+5. Redeploy. The ☁ icon in the header shows the sync status. Accounts are managed in **Settings → Account & sync**.
+
+Local development with the cloud: copy `.env.example` to `.env`, fill it in, and run `npm run config:local` (or `start.bat`).
+
+### How sync works
+- Each user has one row in `user_progress` with the whole progress document (`state` jsonb) and a `revision` counter.
+- The app saves locally at once and syncs in the background (about 45 s after a change, when the tab is hidden, and when coming back online).
+- Every sync reads the cloud copy, **merges** it with the local one (best scores, passed tests, the newest review of each
+  flashcard, the highest study time per day, the longest writing text), then writes it back only if the revision hasn't changed.
+  Otherwise it retries, so two devices never overwrite each other.
+- Progress made before signing up is merged into the new account. A device holding another user's progress is never mixed in.
+- Users can delete their own account (`delete_my_account()`), which also deletes their cloud data.
+
+## Project structure
+```
+index.html            app shell
+css/style.css         styles (light/dark)
+js/core.js            storage, parsers, text-to-speech, mini-markdown, dictionary lookup
+js/exercises.js       exercise runner
+js/study.js           SRS, unlocking logic, test generators
+js/morph.js           Spanish morphology engine (conjugation, plurals, agreement, form → lemma)
+js/forms.js           Word forms page
+js/english.js         English inflection ("(if) I had", plurals, comparatives) for translations
+data/dictionary.js    supplementary offline Spanish→English dictionary (~800 frequent words)
+js/views.js           all pages and router
+js/app.js             loads the units listed in data/manifest.js
+js/cloud.js           optional Supabase accounts and progress sync (merge + optimistic concurrency)
+js/config.js          generated by tools/build.js (git-ignored)
+data/syllabus.js      level descriptions, unit titles, guide, core lexicon
+data/manifest.js      list of unit files
+data/a1..b2/uNN.js    unit content
+docs/CURRICULUM.md    syllabus and design rationale
+docs/CONTENT_FORMAT.md  how to write or edit units
+docs/PROGRESS.md      build log (read this first when continuing development)
+tools/validate.js     content checker: `node tools/validate.js`
+tools/build.js        deployment build → dist/ (+ config from environment variables)
+tools/test-morph.js   184 conjugation/inflection/English tests: `node tools/test-morph.js`
+vercel.json           Vercel build settings and security headers
+package.json          npm scripts: build, config:local, test
+.env.example          the environment variables the build reads
+```
+
+Private (git-ignored): `database/` contains the Supabase SQL (`000_init.sql` and numbered migrations).

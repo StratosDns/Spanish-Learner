@@ -1,0 +1,63 @@
+# Unit content format
+
+Each unit is one file, `data/<level>/uNN.js` (for example `data/a1/u01.js`), that calls `SP.unit({...})`.
+Add the file to `data/manifest.js` (`'a1/u01'`). Unit ids are `a1u01` … `b2u12`; the id must match the
+position in `data/syllabus.js`.
+
+```js
+SP.unit({
+  id: 'a1u01',
+  title: '¡Hola! Greetings and introductions',
+  time: '8 hours',                       // suggested study time
+  goals: ['Greet people…', '…'],          // can-do list (inline markdown)
+  culture: { title: '…', text: `markdown` },
+
+  vocab: `
+# Group name
+hola = hello
+el nombre = name ; note shown in amber
+alto/a = tall                            // "-o/a" is accepted as either form in typed answers
+`,
+
+  grammar: [
+    { title: 'The verb ser', explain: `markdown`, ex: [ …exercise strings… ] },
+  ],
+
+  reading: { title, intro?, text: `paragraphs separated by blank lines`, gloss?: `vocab format`, en?: `markdown translation`, q: [ …exercises… ] },
+  listening: { title, intro?, script: `A: Spanish line | English line`, q: [ …exercises… ] },
+  production: { writing: `markdown`, words: '60–80', model: `Spanish model text`, checklist: ['…'], speaking: `markdown` }
+});
+```
+
+## Exercise notation (one string per exercise)
+
+| Prefix | Type | Example |
+|---|---|---|
+| `f` | fill in the blank(s); `{answer/alt}`; optional `|hint|English translation` | `f|Yo {soy} estudiante.|(ser)|I am a student.` |
+| `m` | multiple choice; `*` marks the right option | `m|¿Cómo ___ llamas?|*te|se|me` |
+| `t` | translate EN→ES; several accepted answers | `t|I am Ana.|Soy Ana.|Yo soy Ana.` |
+| `o` | put words in order; optional English | `o|Me llamo Pedro Sánchez.|My name is…` |
+| `tf` | true/false (Verdadero/Falso); `T` or `F` | `tf|Ana es de Madrid.|F` |
+| `c` | correct the error (typed) | `c|Yo es inglés.|Yo soy inglés.` |
+
+Typed answers are compared case-insensitively, ignoring punctuation (¿?¡!.,). A missing accent is
+accepted with a warning unless the learner turns on strict accents. For `t`, give several common
+variants (with and without the subject pronoun, and so on). The learner can also override with "My answer was right too".
+
+## Lesson markdown (`explain`, `culture.text`, `writing`, `speaking`)
+
+- `## Heading`
+- `| table | rows |` (the first row is the header; a `|---|` separator line is optional)
+- `>> Spanish example | English`: an example line with a 🔊 button
+- `> tip` (blue box), `!> warning` (amber box)
+- `- bullet`, `**bold**`, `*italic*`, `` `spanish` `` (red, click to hear)
+
+## Size targets per unit
+
+| | A1 | A2 | B1 | B2 |
+|---|---|---|---|---|
+| Vocabulary items | 40–60 | 50–60 | 50–60 | 50–60 |
+| Grammar lessons × exercises | 2–3 × 15–20 | 2–3 × 18–22 | 2–3 × 20 | 2–3 × 20 |
+| Reading length | 120–200 words | 200–300 | 300–450 | 450–650 |
+| Listening lines | 10–16 | 14–20 | 16–24 | 18–26 |
+| Writing target | 40–60 words | 70–100 | 120–150 | 180–250 |
