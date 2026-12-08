@@ -69,6 +69,16 @@ To fix a wrong form, add or adjust an entry in IRR/STEM/FAMILIES and add a test 
   `renderFeedback()` (score, verdict pills, criteria table, highlighted errors, corrected text). CSS `.ai-*`.
 - Needs: run 001 in Supabase, set the `ANTHROPIC_API_KEY` secret, deploy the function.
 
+## Sign-in gate, installable app, themes: DONE (2026-12-08)
+- `js/cloud.js`: `init()` resolves after `getSession()`; `SP.route` is wrapped: `C.gated()` → `renderGate()` (round, minimal
+  screen: email, password + eye, Log in (yellow), Register (red), Forgot your password (red); light = white/grey, dark =
+  black with yellow outlines). `body.gated` / `body.booting` hide header and footer. Offline with a saved session → allowed.
+- `js/app.js`: waits for units + session before the first route; registers `sw.js` (not on localhost unless `?sw=1`).
+- `js/core.js`: `SP.installUI(button, iosHint)` (beforeinstallprompt / iOS instructions).
+- `js/theme.js` + `:root[data-theme="dark"]` palette; header ☾/☀ button; Settings → Appearance.
+- `manifest.webmanifest`, `icons/*.png` (`node tools/make-icons.js`), `sw.js` (precache list stamped by tools/build.js),
+  vercel.json: CSP `manifest-src`, `worker-src`, `connect-src cdn.jsdelivr.net`; no-cache for sw.js and the manifest.
+
 ## Ideas for later (after all content exists)
 - Extra graded readers per level (optional "Library" section)
 - Conjugation trainer drills (quiz mode on top of js/morph.js)

@@ -111,6 +111,25 @@ el número de teléfono = phone number
 
 > *Nosotras, vosotras, ellas*: use them for groups of women only. A mixed group always takes the masculine form: *nosotros, vosotros, ellos*.
 
+## "You all": vosotros or ustedes?
+English has one "you" for one person or many. Spanish has two words for **more than one person**, and which one you use depends on **where** you are:
+
+| Talking to two or more people… | Spain | Latin America |
+|---|---|---|
+| friends, family, classmates (informal) | **vosotros / vosotras** + **sois** | **ustedes** + **son** |
+| strangers, customers, older people (formal) | **ustedes** + **son** | **ustedes** + **son** |
+
+- **In Latin America, "you all" is always *ustedes***, for friends and strangers alike. *Vosotros* is not used there (people understand it, but it sounds like Spain).
+- **In Spain**, *vosotros* is the everyday informal plural; *ustedes* is the formal plural.
+- *Ustedes* takes the **same verb form as *ellos*** (*son*), just as *usted* takes the same form as *él* (*es*).
+
+>> ¿Vosotros sois de Madrid? | Are you (all) from Madrid? (Spain, friends)
+>> ¿Ustedes son de Madrid? | Are you (all) from Madrid? (Latin America / formal)
+>> ¿De dónde sois? | Where are you (all) from? (Spain, informal)
+>> ¿De dónde son ustedes? | Where are you (all) from? (Latin America / formal)
+
+> Tip: if you learn Latin American Spanish, you can skip *vosotros* when speaking, but learn to recognise it: you will hear it in films and series from Spain.
+
 ## Origin: ser de + place
 >> Soy de Irlanda. | I'm from Ireland.
 >> ¿De dónde eres? | Where are you from?
@@ -136,6 +155,7 @@ el número de teléfono = phone number
         'm|Ana and María (two women) talking about themselves: ___ somos de Cuba.|*Nosotras|Nosotros|Ellas',
         'm|Pedro and Lucía (a man and a woman): ___ son de Chile.|*Ellos|Ellas',
         'm|In Latin America, "you all" is…|*ustedes|vosotros',
+        'm|In Spain, asking two friends: ¿De dónde ___?|*sois|son|somos',
         'm|¿De dónde ___ usted?|*es|eres|son',
         'm|Which is correct?|*Somos de Colombia.|Somos en Colombia.|Estamos de Colombia.',
         't|We are from Mexico.|Somos de México.|Nosotros somos de México.',
@@ -143,8 +163,8 @@ el número de teléfono = phone number
         't|They are from Germany.|Son de Alemania.|Ellos son de Alemania.|Ellas son de Alemania.',
         't|I\'m from Spain but I live in France.|Soy de España, pero vivo en Francia.|Soy de España pero vivo en Francia.',
         'o|Mis amigos son de Argentina.|My friends are from Argentina.',
-        'c|Nosotros es de Irlanda.|Nosotros somos de Irlanda.|Somos de Irlanda.',
-        'c|Ellos sois de Chile.|Ellos son de Chile.|Son de Chile.'
+        'c|Nosotros es de Irlanda.|Nosotros somos de Irlanda.|Somos de Irlanda.|Nosotras somos de Irlanda.|Él es de Irlanda.|Ella es de Irlanda.|Usted es de Irlanda.',
+        'c|Ellos sois de Chile.|Ellos son de Chile.|Son de Chile.|Ellas son de Chile.|Vosotros sois de Chile.|Vosotras sois de Chile.'
       ]
     },
     {

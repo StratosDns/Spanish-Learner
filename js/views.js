@@ -438,16 +438,22 @@
         ${voices.length ? '' : '<div class="warn">No Spanish voice found. On Windows: Settings → Time & language → Speech → Add voices → Spanish. Microsoft Edge also has very good online Spanish voices.</div>'}
         <label>Speech speed: <b id="s-rv">${s.rate}</b><input type="range" id="s-rate" min="0.5" max="1.3" step="0.05" value="${s.rate}"></label>
         <button class="btn" id="s-test">🔊 Test voice</button>
+        <label>Appearance <select id="s-theme"><option value="system">Same as my device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
         <label class="chk"><input type="checkbox" id="s-strict" ${s.strictAccents ? 'checked' : ''}> Strict accents (an answer with a missing accent counts as wrong)</label>
         <label class="chk"><input type="checkbox" id="s-hints" ${s.accentHints !== false ? 'checked' : ''}> Accent suggestions while typing (after a, e, i, o, u, n, ? and !, a small bar offers á, ñ, ¿… : click it or press Tab)</label>
         <label class="chk"><input type="checkbox" id="s-free" ${s.freeNav ? 'checked' : ''}> Free navigation (unlock all units and levels)</label>
         <label>Daily goal (minutes) <input type="number" id="s-goal" min="10" max="300" value="${s.dailyGoal}"></label>
       </div>
       <div class="card" id="account-card"></div>
+      <div class="card"><h2>📲 App</h2><p class="muted small">Install Camino al B2 on your phone, tablet or computer: it opens like an app, full screen, and works offline once loaded.</p>
+        <div class="row"><button class="btn primary" id="s-install" hidden>⬇ Install app</button></div><p class="small" id="s-ios" hidden>On iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+        <p class="muted small" id="s-inst-note"></p></div>
       <div class="card"><h2>Backup</h2><p class="muted small">${SP.cloud && SP.cloud.user ? 'Your progress is synced to your account. You can still export a copy.' : 'Your progress is stored in this browser. Export it regularly, or create an account to sync it.'}</p>
         <div class="row"><button class="btn" id="s-exp">⬇ Export progress</button><label class="btn">⬆ Import<input type="file" id="s-imp" accept=".json" hidden></label><button class="btn bad" id="s-reset">Reset everything</button></div></div>`;
+    SP.installUI(SP.$('#s-install'), SP.$('#s-ios')); SP.$('#s-inst-note').textContent = (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'You are using the installed app.' : 'No install button? Use your browser menu: “Install app” or “Add to Home screen”.';
+    SP.$('#s-theme').value = window.CaminoTheme ? CaminoTheme.get() : 'system';
     SP.$('#s-dia').value = s.dialect; SP.$('#s-voice').value = s.voice;
-    const upd = () => { s.dialect = SP.$('#s-dia').value; s.voice = SP.$('#s-voice').value; s.rate = +SP.$('#s-rate').value; s.strictAccents = SP.$('#s-strict').checked; s.accentHints = SP.$('#s-hints').checked; s.freeNav = SP.$('#s-free').checked; s.dailyGoal = +SP.$('#s-goal').value || 60; SP.$('#s-rv').textContent = s.rate; SP.save(); };
+    const upd = () => { s.dialect = SP.$('#s-dia').value; s.voice = SP.$('#s-voice').value; s.rate = +SP.$('#s-rate').value; s.strictAccents = SP.$('#s-strict').checked; s.accentHints = SP.$('#s-hints').checked; if (window.CaminoTheme) CaminoTheme.set(SP.$('#s-theme').value); s.freeNav = SP.$('#s-free').checked; s.dailyGoal = +SP.$('#s-goal').value || 60; SP.$('#s-rv').textContent = s.rate; SP.save(); };
     main().querySelectorAll('select,input').forEach((el) => (el.onchange = upd)); SP.$('#s-rate').oninput = upd;
     SP.$('#s-test').onclick = () => SP.speak('Hola, me llamo Lucía. ¿Qué tal estás? Vamos a aprender español juntos.');
     SP.$('#s-exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(SP.state)], { type: 'application/json' })); a.download = 'camino-b2-progress-' + SP.today() + '.json'; a.click(); };

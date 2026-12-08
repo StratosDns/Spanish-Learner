@@ -1,5 +1,5 @@
 /* Build for deployment (Vercel runs `npm run build`).
-   - copies the static site into dist/
+   - copies the static site into dist/ and stamps the service worker (offline cache list + version)
    - writes dist/js/config.js from environment variables (Supabase URL + public anon/publishable key)
    - refuses to publish a secret/service_role key
    Local use: `node tools/build.js --local` writes js/config.js in the project root (reads .env if present). */
@@ -55,8 +55,27 @@ const copy = (rel) => {
   if (st.isDirectory()) { fs.mkdirSync(dst, { recursive: true }); for (const f of fs.readdirSync(src)) copy(path.join(rel, f)); }
   else if (!(rel === path.join('js', 'config.js'))) { fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(src, dst); }
 };
-['index.html', 'css', 'js', 'data'].forEach(copy);
+['index.html', 'css', 'js', 'data', 'icons', 'manifest.webmanifest'].forEach(copy);
 fs.writeFileSync(path.join(out, 'js', 'config.js'), config);
+
+// service worker: stamp the build id and the list of files to keep for offline use
+{
+  const list = ['./', 'manifest.webmanifest'];
+  (function walk(rel) {
+    for (const f of fs.readdirSync(path.join(out, rel))) {
+      const r = rel ? rel + '/' + f : f; const st = fs.statSync(path.join(out, r));
+      if (st.isDirectory()) walk(r); else if (/^(css|js|icons)\//.test(r) || (/^data\//.test(r) && !/^data\/(a1|a2|b1|b2)\//.test(r))) list.push(r);
+    }
+  })('');
+  // unit files are requested with ?v=<build> by js/app.js, so cache exactly those URLs
+  const manifestSrc = fs.readFileSync(path.join(root, 'data', 'manifest.js'), 'utf8');
+  for (const m of manifestSrc.matchAll(/'((?:a1|a2|b1|b2)\/u\d+)'/g)) list.push('data/' + m[1] + '.js?v=' + build);
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8')
+    .replace("const BUILD = 'dev';", 'const BUILD = ' + JSON.stringify(build) + ';')
+    .replace('const PRECACHE = [];', 'const PRECACHE = ' + JSON.stringify(list) + ';');
+  if (!sw.includes(JSON.stringify(build))) { console.error('✗ could not stamp sw.js'); process.exit(1); }
+  fs.writeFileSync(path.join(out, 'sw.js'), sw);
+}
 fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 let files = 0; (function count(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? count(p) : files++; } })(out);
 console.log('✓ built dist/ (' + files + ' files, build ' + build + ', cloud sync ' + (url && key ? 'ON' : 'OFF: set SUPABASE_URL and SUPABASE_ANON_KEY') + ')');

@@ -50,26 +50,119 @@
 
   /* ---------------- init ---------------- */
   function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the sync library')); document.head.appendChild(s); }); }
+  // A session saved by supabase-js on this device (used when the sync library cannot load, e.g. offline)
+  const storedSession = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k) && localStorage.getItem(k)); } catch (e) { return false; } };
   C.init = async function () {
     setStatus('off');
     if (!C.configured) return;
     try {
       if (!window.supabase) await loadScript(SDK_URL);
       client = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-    } catch (e) { setStatus('offline', e.message); return; }
+    } catch (e) { C.offlineSession = storedSession(); setStatus('offline', e.message); return; }
+    try {
+      const { data } = await client.auth.getSession(); // reads the saved session (works offline); also finishes email-link sign-ins
+      C.user = data && data.session ? data.session.user : null;
+    } catch (e) { C.offlineSession = storedSession(); }
     client.auth.onAuthStateChange((event, session) => {
-      const wasUser = C.user && C.user.id;
+      const wasUser = C.user && C.user.id, wasGated = C.gated();
       C.user = session ? session.user : null;
+      if (C.user) C.offlineSession = false;
       if (event === 'PASSWORD_RECOVERY') { C.recovery = true; location.hash = '#/settings'; }
       if (C.user && (!wasUser || event === 'SIGNED_IN')) setTimeout(() => C.sync({ first: true }), 0);
       if (!C.user) setStatus('off');
-      refreshAccountCard();
+      if (wasGated !== C.gated() || event === 'PASSWORD_RECOVERY') setTimeout(() => SP.route(), 0);
+      else refreshAccountCard();
     });
+    if (C.user) setTimeout(() => C.sync({ first: true }), 0);
     // remove ?code=… left by email links (PKCE) once the session is established
     if (/[?&]code=/.test(location.search)) setTimeout(() => history.replaceState(null, '', location.pathname + location.hash), 1500);
     window.addEventListener('online', () => C.user && C.sync());
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && C.dirty) C.sync(); });
   };
+
+  /* ---------------- sign-in gate: when accounts are configured, nothing is shown until the user logs in ---------------- */
+  C.gated = () => C.configured && !C.user && !C.offlineSession;
+  const appRoute = SP.route;
+  SP.route = function () {
+    document.body.classList.remove('booting');
+    if (C.gated()) { document.body.classList.add('gated'); return renderGate(); }
+    const was = document.body.classList.contains('gated');
+    document.body.classList.remove('gated');
+    if (was) window.scrollTo(0, 0);
+    return appRoute.apply(this, arguments);
+  };
+
+  function gateMessage(m) {
+    if (/invalid login credentials/i.test(m)) return 'Wrong email or password.';
+    if (/email not confirmed/i.test(m)) return 'Please confirm your email first: open the link we sent you.';
+    if (/already registered|already exists/i.test(m)) return 'This email already has an account. Log in instead.';
+    if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a minute and try again.';
+    return friendly(m);
+  }
+  function renderGate() {
+    const main = document.getElementById('main');
+    if (main.querySelector('.gate')) return; // already showing: keep what the user typed
+    main.innerHTML = `<section class="gate" aria-label="Log in">
+      <div class="gate-inner">
+        <div class="gate-logo" aria-hidden="true"></div>
+        <h1 class="gate-title">Camino al <b>B2</b></h1>
+        <p class="gate-sub">Spanish from A1 to B2</p>
+        <form id="g-form" class="gate-form" novalidate>
+          <input id="g-email" class="g-field" type="email" inputmode="email" placeholder="Email" autocomplete="username" aria-label="Email" required>
+          <div class="g-pw"><input id="g-pw" class="g-field" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" required>
+            <button type="button" class="g-eye" id="g-eye" aria-label="Show password" title="Show password">👁</button></div>
+          <button class="g-btn g-login" type="submit">Log in</button>
+          <button class="g-btn g-register" type="button" id="g-reg">Register</button>
+          <button class="g-link" type="button" id="g-forgot">Forgot your password?</button>
+          <p class="g-msg" id="g-msg" role="status" aria-live="polite"></p>
+        </form>
+        <div class="gate-foot">
+          <button type="button" class="g-round" data-theme-toggle aria-label="Switch light/dark mode">☾</button>
+          <button type="button" class="g-pill" id="g-install" hidden>⬇ Install app</button>
+        </div>
+        <p class="g-hint" id="g-ios" hidden>To install on iPhone or iPad: tap <b>Share</b> <span aria-hidden="true">⎙</span>, then <b>Add to Home Screen</b>.</p>
+      </div></section>`;
+    if (window.CaminoTheme) CaminoTheme.apply();
+    const $ = (id) => main.querySelector('#' + id);
+    const say = (t, kind) => { const m = $('g-msg'); m.className = 'g-msg ' + (kind || ''); m.textContent = t; };
+    const busy = (on) => main.querySelectorAll('.g-btn, .g-link').forEach((b) => { b.disabled = on; });
+    const creds = () => ({ email: $('g-email').value.trim(), password: $('g-pw').value });
+    const redirect = location.origin + location.pathname;
+    const valid = (needPw) => {
+      const { email, password } = creds();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Type your email address.', 'bad'); $('g-email').focus(); return false; }
+      if (needPw && !password) { say('Type your password.', 'bad'); $('g-pw').focus(); return false; }
+      return true;
+    };
+    $('g-eye').onclick = () => { const p = $('g-pw'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('g-eye').setAttribute('aria-label', show ? 'Hide password' : 'Show password'); $('g-eye').classList.toggle('on', show); };
+    $('g-form').onsubmit = async (e) => {
+      e.preventDefault(); if (!valid(true)) return;
+      busy(true); say('Logging in…');
+      const { error } = await client.auth.signInWithPassword(creds());
+      busy(false);
+      if (error) say(gateMessage(error.message), 'bad'); // on success onAuthStateChange opens the app
+    };
+    $('g-reg').onclick = async () => {
+      if (!valid(true)) return;
+      const { email, password } = creds();
+      if (password.length < 8) { say('Choose a password with at least 8 characters.', 'bad'); $('g-pw').focus(); return; }
+      busy(true); say('Creating your account…');
+      const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirect } });
+      busy(false);
+      if (error) return say(gateMessage(error.message), 'bad');
+      if (!data.session) say('Almost done! We sent a confirmation link to ' + email + '. Open it, then log in here.', 'good');
+    };
+    $('g-forgot').onclick = async () => {
+      if (!valid(false)) { say('Type your email above, then tap “Forgot your password?” again.', 'bad'); return; }
+      busy(true); say('Sending…');
+      const { error } = await client.auth.resetPasswordForEmail(creds().email, { redirectTo: redirect });
+      busy(false);
+      if (error) return say(gateMessage(error.message), 'bad');
+      say('If an account exists for that email, a link to choose a new password is on its way.', 'good');
+    };
+    SP.installUI($('g-install'), $('g-ios'));
+    if (window.matchMedia && matchMedia('(pointer: fine)').matches) setTimeout(() => { if (!$('g-email').value) $('g-email').focus({ preventScroll: true }); }, 50); // no auto-keyboard on phones
+  }
 
   /* ---------------- sync ---------------- */
   let timer = null, busy = false, again = false;

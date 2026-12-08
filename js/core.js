@@ -130,6 +130,24 @@
   window.addEventListener('scroll', () => { if (cur) hideHints(); }, true);
   document.addEventListener('mousedown', (e) => { if (cur && !(pop && pop.contains(e.target))) hideHints(); }, true);
 
+  /* ---------- install as an app (PWA) ---------- */
+  let installEvt = null;
+  const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installHooks = [];
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; installHooks.forEach((f) => f()); });
+  window.addEventListener('appinstalled', () => { installEvt = null; installHooks.forEach((f) => f()); });
+  SP.installUI = function (btn, iosHint) { // shows the install button (Android/Chrome/Edge) or the iOS instructions
+    if (!btn) return;
+    const upd = () => {
+      if (!document.body.contains(btn)) return;
+      btn.hidden = standalone() || !installEvt;
+      if (iosHint) iosHint.hidden = standalone() || !isIOS();
+    };
+    btn.onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { /* dismissed */ } installEvt = null; upd(); };
+    installHooks.push(upd); upd();
+  };
+
   SP.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   SP.shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   SP.sample = (a, n) => SP.shuffle(a).slice(0, n);
