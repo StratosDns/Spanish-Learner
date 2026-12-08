@@ -240,3 +240,27 @@ td.wf-tr { padding-left: .6rem !important; }
 .order-punct { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .6rem; padding-top: .5rem; border-top: 1px dashed var(--line); }
 .chip-punct { min-width: 2.2rem; font-weight: 700; color: var(--blue); }
 .chip-punct.placed { min-width: 1.6rem; padding: .3rem .45rem; background: var(--blue-soft); border-color: transparent; }
+
+/* AI writing feedback */
+.ai-box { border-top: 1px dashed var(--line); margin-top: .8rem; padding-top: .8rem; }
+.ai-box .row { align-items: center; gap: .8rem; flex-wrap: wrap; }
+.ai-fb { margin-top: .8rem; background: var(--blue-soft); border-radius: 10px; padding: .8rem 1rem; }
+.ai-head { display: flex; gap: 1rem; align-items: center; }
+.ai-head p { margin: .3rem 0 0; }
+.ai-score { font-size: 2rem; font-weight: 800; color: var(--blue); min-width: 4.2rem; text-align: center; line-height: 1; }
+.ai-score small { font-size: .9rem; color: var(--muted); font-weight: 600; }
+.ai-pill { display: inline-block; font-size: .78rem; padding: .1rem .55rem; border-radius: 999px; background: var(--card); border: 1px solid var(--line); margin: 0 .25rem .2rem 0; }
+.ai-pill.good { background: var(--green-soft); color: var(--green); border-color: transparent; }
+.ai-pill.warn { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.ai-pill.bad { background: var(--red-soft); color: var(--red); border-color: transparent; }
+.ai-crit { width: 100%; border-collapse: collapse; margin: .6rem 0; font-size: .92rem; }
+.ai-crit td { padding: .3rem .4rem; border-top: 1px solid var(--line); vertical-align: top; }
+.ai-crit td:first-child { font-weight: 600; white-space: nowrap; }
+.ai-crit td.n { white-space: nowrap; color: var(--blue); font-weight: 700; }
+.ai-text { background: var(--card); border-radius: 8px; padding: .6rem .8rem; line-height: 1.8; }
+mark.ai-err { background: var(--red-soft); color: inherit; border-bottom: 2px solid var(--red); padding: 0 1px; border-radius: 2px; }
+mark.ai-err sup { color: var(--red); font-weight: 700; font-size: .7em; margin-left: 1px; }
+.ai-errs li { margin: .35rem 0; }
+.ai-errs s { color: var(--red); }
+.ai-type { font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 .3rem; margin-left: .3rem; }
+.ai-fb details { margin: .6rem 0; } .ai-fb summary { cursor: pointer; font-weight: 600; }

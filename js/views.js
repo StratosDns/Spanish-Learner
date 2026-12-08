@@ -229,6 +229,7 @@
     box.innerHTML = `<div class="card"><h2>✍️ Writing task</h2>${md(P.writing)}
       <textarea id="p-txt" rows="10" placeholder="Escribe aquí… (your text is saved automatically on this device)">${esc(saved)}</textarea>
       <div class="row between"><span class="muted small" id="p-wc"></span><button class="btn ghost" id="p-model">Show model answer</button></div>
+      <div class="ai-box"><div class="row"><button class="btn primary" id="p-ai">✨ Check my writing with AI</button><span class="muted small" id="p-ai-note"></span></div><div id="p-ai-out"></div></div>
       <div id="p-mod" class="model" style="display:none">${P.model ? '<h3>Model answer</h3>' + wrapWords(P.model) : ''}</div>
       ${P.checklist ? '<h3>Self-check before you finish</h3><ul class="checks">' + P.checklist.map((c, i) => '<li><label><input type="checkbox" data-c="' + i + '"> ' + SP.inline(c) + '</label></li>').join('') + '</ul>' : ''}</div>
       ${P.speaking ? '<div class="card"><h2>🗣️ Speaking task</h2>' + md(P.speaking) + '<p class="muted small">Record yourself on your phone, or speak aloud for 1–2 minutes. Listen back: did you use this unit\'s vocabulary and grammar?</p></div>' : ''}
@@ -237,8 +238,71 @@
     const ta = box.querySelector('#p-txt'), wc = box.querySelector('#p-wc');
     const upd = () => { const n = (ta.value.trim().match(/\S+/g) || []).length; wc.textContent = n + ' words' + (P.words ? ' (target: ' + P.words + ')' : ''); };
     ta.oninput = () => { SP.state.writing[u.id] = ta.value; SP.save(); upd(); }; upd();
+    aiFeedback(u, box, ta);
     box.querySelector('#p-model').onclick = () => { const m = box.querySelector('#p-mod'); m.style.display = m.style.display === 'none' ? 'block' : 'none'; };
     box.querySelector('#p-done').onclick = () => { SP.markSection(u.id, 'production', 100, true); SP.logActivity('Completed writing & speaking: ' + u.title); if (nextFn) nextFn(); else production(u, box); };
+  }
+
+  /* ---------- AI writing feedback (Claude, through the Supabase Edge Function) ---------- */
+  function markErrors(text, errors) {
+    const spans = [];
+    (errors || []).forEach((e, i) => {
+      const o = (e.original || '').trim(); if (!o) return;
+      let at = text.indexOf(o), from = 0;
+      while (at >= 0 && spans.some((s) => at < s.end && at + o.length > s.start)) { from = at + 1; at = text.indexOf(o, from); }
+      if (at >= 0) spans.push({ start: at, end: at + o.length, i });
+    });
+    spans.sort((a, b) => a.start - b.start);
+    let out = '', pos = 0;
+    spans.forEach((s) => { out += esc(text.slice(pos, s.start)) + '<mark class="ai-err" data-e="' + s.i + '">' + esc(text.slice(s.start, s.end)) + '<sup>' + (s.i + 1) + '</sup></mark>'; pos = s.end; });
+    return (out + esc(text.slice(pos))).replace(/\n/g, '<br>');
+  }
+  const VERDICT = { yes: ['good', 'Makes sense'], mostly: ['good', 'Mostly makes sense'], partly: ['warn', 'Partly unclear'], no: ['bad', 'Hard to understand'],
+    complete: ['good', 'Task complete'], partial: ['warn', 'Task partly done'], off_topic: ['bad', 'Off topic'] };
+  const pill = (v) => { const p = VERDICT[v] || ['', v]; return '<span class="ai-pill ' + p[0] + '">' + esc(p[1]) + '</span>'; };
+  function renderFeedback(fb, submitted, current, when) {
+    const o = fb.overall || {}, ms = fb.makes_sense || {}, tc = fb.task_completion || {};
+    const errs = fb.errors || [];
+    const list = (a) => (a && a.length ? '<ul>' + a.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '');
+    return `<div class="ai-fb">
+      ${submitted.trim() !== current.trim() ? '<div class="warn small">This feedback is for an earlier version of your text' + (when ? ' (' + esc(new Date(when).toLocaleString()) + ')' : '') + '. Check again to mark the new version.</div>' : ''}
+      <div class="ai-head"><div class="ai-score">${esc(String(o.score ?? '?'))}<small>/10</small></div>
+        <div><div>${pill(ms.verdict)} ${pill(tc.verdict)} ${o.cefr_estimate ? '<span class="ai-pill">Level: ' + esc(o.cefr_estimate) + '</span>' : ''}</div><p>${esc(o.summary || '')}</p></div></div>
+      ${ms.comment ? '<p><b>Does it make sense?</b> ' + esc(ms.comment) + '</p>' : ''}
+      ${tc.comment || (tc.missing && tc.missing.length) ? '<p><b>The task:</b> ' + esc(tc.comment || '') + '</p>' + list(tc.missing) : ''}
+      ${(fb.criteria || []).length ? '<table class="ai-crit">' + fb.criteria.map((c) => '<tr><td>' + esc(c.name) + '</td><td class="n">' + esc(String(c.score)) + '/10</td><td>' + esc(c.comment) + '</td></tr>').join('') + '</table>' : ''}
+      <h3>${errs.length ? errs.length + ' correction' + (errs.length > 1 ? 's' : '') : 'No errors found 🎉'}</h3>
+      ${errs.length ? '<div class="ai-text">' + markErrors(submitted, errs) + '</div><ol class="ai-errs">' + errs.map((e) => '<li><s>' + esc(e.original) + '</s> → <b>' + esc(e.correction) + '</b> <span class="ai-type">' + esc(e.type) + '</span><br><span class="muted">' + esc(e.explanation) + '</span></li>').join('') + '</ol>' : ''}
+      ${fb.corrected_text && errs.length ? '<details><summary>Corrected version</summary><div class="ai-text">' + esc(fb.corrected_text).replace(/\n/g, '<br>') + '</div></details>' : ''}
+      ${fb.strengths && fb.strengths.length ? '<h3>What you did well</h3>' + list(fb.strengths) : ''}
+      ${fb.next_steps && fb.next_steps.length ? '<h3>Practise next</h3>' + list(fb.next_steps) : ''}
+      <p class="muted small">AI feedback can be wrong. If a correction looks strange, check it in the grammar section or the dictionary.</p></div>`;
+  }
+  function aiFeedback(u, box, ta) {
+    const btn = box.querySelector('#p-ai'), note = box.querySelector('#p-ai-note'), out = box.querySelector('#p-ai-out');
+    const C = SP.cloud;
+    if (!C || !C.configured) { btn.disabled = true; note.textContent = 'AI feedback works in the online version of the app, when you are signed in.'; return; }
+    const signInNote = () => { note.innerHTML = '<a href="#/settings">Sign in</a> to get AI feedback on your writing.'; };
+    let last = null;
+    const loadLast = () => C.latestFeedback(u.id).then((r) => { if (r && r.feedback && !out.innerHTML && document.body.contains(out)) { last = r; out.innerHTML = renderFeedback(r.feedback, r.submitted, ta.value, r.created_at); } });
+    if (C.feedbackAvailable()) loadLast();
+    else { signInNote(); setTimeout(() => { if (C.feedbackAvailable() && document.body.contains(out)) { note.textContent = ''; loadLast(); } }, 2500); } // the session may still be loading
+    btn.onclick = async () => {
+      if (!C.feedbackAvailable()) { signInNote(); return; }
+      const text = ta.value.trim();
+      if ((text.match(/\S+/g) || []).length < 5) { note.textContent = 'Write at least a few sentences first.'; return; }
+      if (last && last.submitted.trim() === text) { note.textContent = 'This exact text has already been checked: change it and check again.'; return; }
+      const P = u.production;
+      btn.disabled = true; note.textContent = 'The AI teacher is reading your text… (usually 15–40 seconds)';
+      try {
+        const r = await C.requestFeedback({ unitId: u.id, level: u.id.slice(0, 2), unitTitle: u.title, goals: u.goals || [], task: P.writing, words: P.words || '', checklist: P.checklist || [], text });
+        last = { feedback: r.feedback, submitted: text, created_at: r.created_at };
+        out.innerHTML = renderFeedback(r.feedback, text, ta.value, r.created_at);
+        note.textContent = r.remaining != null ? r.remaining + ' AI check' + (r.remaining === 1 ? '' : 's') + ' left today.' : '';
+        SP.logActivity('AI feedback on writing: ' + u.title);
+      } catch (e) { note.textContent = e.message || String(e); }
+      btn.disabled = false;
+    };
   }
 
   function unitTest(u, box, meta) {

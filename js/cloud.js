@@ -120,6 +120,27 @@
   }
   C.overwriteRemote = () => C.sync({ overwrite: true });
 
+  /* ---------------- AI writing feedback (Edge Function "writing-feedback") ---------------- */
+  C.feedbackAvailable = () => !!(client && C.user);
+  C.requestFeedback = async function (payload) {
+    if (!C.feedbackAvailable()) throw new Error('Sign in (Settings → Account) to get AI feedback.');
+    const { data, error } = await client.functions.invoke('writing-feedback', { body: payload });
+    if (error) {
+      let m = '';
+      try { const j = await error.context.json(); m = j && j.error; } catch (e) { /* not JSON */ }
+      if (!m) m = /fetch|network|relay/i.test(error.message || '') ? 'Could not reach the server. Check your internet connection and try again.' : (error.message || 'AI feedback failed.');
+      throw new Error(m);
+    }
+    return data;
+  };
+  C.latestFeedback = async function (unitId) {
+    if (!C.feedbackAvailable()) return null;
+    const { data, error } = await client.from('writing_feedback').select('feedback, submitted, created_at')
+      .eq('user_id', C.user.id).eq('unit_id', unitId).eq('status', 'done').order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (error) return null; // e.g. migration 001 not run yet
+    return data;
+  };
+
   /* ---------------- account UI (rendered inside Settings) ---------------- */
   let mode = 'signin';
   const friendly = (m) => (/failed to fetch|network/i.test(m || '') ? 'Could not reach the server. Check your internet connection and try again.' : m);

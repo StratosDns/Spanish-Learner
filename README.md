@@ -44,6 +44,32 @@ are simply hidden and progress stays in the browser.
    service_role or secret key.
 5. Redeploy. The ☁ icon in the header shows the sync status. Accounts are managed in **Settings → Account & sync**.
 
+6. **AI writing feedback (optional)**: see below.
+
+### AI writing feedback (Claude Sonnet 5.5)
+In each unit's *Write & Speak* section, signed-in users can press **✨ Check my writing with AI**. The Supabase Edge
+Function `supabase/functions/writing-feedback` sends the task and the text to Claude (`claude-sonnet-5-5`) and returns a
+score, whether the text makes sense and answers the task, every error with its correction and explanation (highlighted in
+the text), a corrected version, strengths and next steps. Each result is stored in `writing_feedback`, so the page shows
+the last feedback again later. Rows are deleted together with the account.
+
+Setup, once:
+1. Run `database/001_writing_feedback.sql` in the Supabase SQL Editor.
+2. Get an Anthropic API key at console.anthropic.com (Settings → API keys) and set the secrets. Either use the
+   Supabase Dashboard → Edge Functions → Secrets, or the CLI:
+   ```
+   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+   supabase secrets set ALLOWED_ORIGINS=https://your-app.vercel.app,http://localhost:8765
+   supabase secrets set DAILY_LIMIT=10
+   ```
+   The API key lives only in Supabase. Never put it in Vercel or in the website.
+3. Deploy the function: `supabase login`, `supabase link --project-ref <your-ref>`, `supabase functions deploy writing-feedback`.
+   You can also paste `index.ts` into Dashboard → Edge Functions → Deploy a new function → name `writing-feedback`.
+
+Limits and cost: `DAILY_LIMIT` checks per user per UTC day (default 10). Texts are capped at 6,000 characters. Sonnet 5.5
+costs $2 / $10 per million input/output tokens, so one check costs a few cents (about $0.02–0.05). Server-side refusal fallback
+(`fallbacks: "default"`) is enabled, so a rare false refusal is retried on another model in the same call.
+
 Local development with the cloud: copy `.env.example` to `.env`, fill it in, and run `npm run config:local` (or `start.bat`).
 
 ### How sync works
@@ -79,6 +105,7 @@ docs/PROGRESS.md      build log (read this first when continuing development)
 tools/validate.js     content checker: `node tools/validate.js`
 tools/build.js        deployment build → dist/ (+ config from environment variables)
 tools/test-morph.js   184 conjugation/inflection/English tests: `node tools/test-morph.js`
+supabase/functions/writing-feedback/index.ts  Edge Function: AI writing feedback (Claude Sonnet 5.5)
 vercel.json           Vercel build settings and security headers
 package.json          npm scripts: build, config:local, test
 .env.example          the environment variables the build reads

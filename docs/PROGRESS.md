@@ -59,6 +59,16 @@ To fix a wrong form, add or adjust an entry in IRR/STEM/FAMILIES and add a test 
   `delete_my_account()`, `schema_migrations`. **New DB changes = new file `database/NNN_name.sql`, run in order after 000.**
 - App: `js/cloud.js` (auth UI in Settings, merge-based sync with optimistic concurrency, ☁ status icon in the header).
 
+## AI writing feedback: DONE (2026-12-08)
+- `database/001_writing_feedback.sql`: table `writing_feedback` (history, owner can only read, service role writes, cascade delete).
+- `supabase/functions/writing-feedback/index.ts`: verifies the user's JWT, CORS (`ALLOWED_ORIGINS`), quota (`DAILY_LIMIT`,
+  default 10/UTC day; a pending row reserves the slot), calls `claude-sonnet-5-5` with structured outputs (JSON schema),
+  effort `medium`, `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`), handles refusal / max_tokens / API errors.
+  Type-checked against @anthropic-ai/sdk 1.18.
+- `js/cloud.js`: `SP.cloud.requestFeedback()`, `SP.cloud.latestFeedback()`. `js/views.js` `production()` → `aiFeedback()` /
+  `renderFeedback()` (score, verdict pills, criteria table, highlighted errors, corrected text). CSS `.ai-*`.
+- Needs: run 001 in Supabase, set the `ANTHROPIC_API_KEY` secret, deploy the function.
+
 ## Ideas for later (after all content exists)
 - Extra graded readers per level (optional "Library" section)
 - Conjugation trainer drills (quiz mode on top of js/morph.js)
