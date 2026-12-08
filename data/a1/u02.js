@@ -281,7 +281,7 @@ In Spanish you don't "are" an age: you **have** years.
         'f|Nosotros {tenemos} dieciocho años.|(tener)',
         'f|¿{Dónde} vives? —Vivo en Sevilla.|',
         'f|¿{Quién} es él? —Es mi profesor.|',
-        'f|¿{Qué} idiomas hablas?|',
+        'f|¿{Qué/Cuáles} idiomas hablas?|(what?)|What languages do you speak?',
         'f|¿{Cuál} es tu número de teléfono?|',
         'm|How do you say "I\'m 15"?|*Tengo quince años.|Soy quince años.|Estoy quince años.',
         't|How old are you? (informal)|¿Cuántos años tienes?|¿Cuántos años tienes tú?',
