@@ -563,7 +563,7 @@
       const clean = es.replace(/\(.*?\)/g, '').replace(/^(el|la|los|las|un|una)\s+/i, '').trim().toLowerCase();
       if (!clean) return;
       if (!lex[clean]) lex[clean] = en;
-      clean.split(/\s*\/\s*|,\s*/).forEach((k) => { k = k.trim(); if (k.length > 2 && !lex[k]) lex[k] = en; });
+      clean.split(/\s*\/\s*|,\s*/).forEach((k) => { k = k.trim().replace(/^(el|la|los|las|un|una)\s+/, ''); if (k.length > 2 && !lex[k]) lex[k] = en; });
       const m = clean.match(/^(\S+)o\/a$/); if (m && !lex[m[1] + 'a']) lex[m[1] + 'a'] = en;
     };
     Object.values(SP.units).forEach((u) => {
@@ -573,9 +573,44 @@
     if (SP.extraLexicon) SP.parseVocab(SP.extraLexicon).flatMap((g) => g.items).forEach((v) => add(v.es, v.en));
     SP.lexicon = lex;
   };
+  /* lookup also understands forms built on a dictionary word: pronouns attached to a verb (dímelo, ayudarme,
+     estudiándolo), -mente adverbs (realmente), -ísimo superlatives (riquísima) and plurals (estuches) */
+  const noAcc = (x) => x.normalize('NFD').replace(/[́̀]/g, '').normalize('NFC');
+  let LEXKEY = null; // accent-free key -> lexicon key
+  const byKey = (k) => { if (!LEXKEY) { LEXKEY = {}; Object.keys(SP.lexicon).forEach((x) => { const y = noAcc(x); if (!(y in LEXKEY)) LEXKEY[y] = x; }); } return LEXKEY[noAcc(k)]; };
   SP.lookup = (word) => {
     if (!SP.lexicon) SP.buildLexicon();
     const w = word.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+    if (!w) return null;
+    const r = lookupBase(w); if (r) return r;
+    if (/(ar|er|ir|ír)$/.test(w)) { const r2 = lookupBase(w + 'se'); if (r2) return r2; } // "duchar" → ducharse
+    const L = SP.lexicon;
+    // verb + attached pronouns: "dímelo" → di + me + lo, "llamarte" → llamar + te
+    let rest = w, cl = [];
+    for (let n = 0; n < 3; n++) {
+      const m = rest.match(/^(.{2,}?)(me|te|se|nos|os|lo|la|le|los|las|les)$/); if (!m) break;
+      rest = m[1]; cl.unshift(m[2]);
+      const base = noAcc(rest), b = lookupBase(base) || lookupBase(rest) || (/(ar|er|ir)$/.test(base) ? lookupBase(base + 'se') : null);
+      if (b && (/(ar|er|ir|ír|ando|iendo|yendo)$/.test(base) || (b.form || '').match(/Imperativo|imperative/i) || n > 0 || /[aein]$/.test(base)))
+        return { w: b.w, en: b.en, form: (b.form ? b.form + ' ' : '') + '+ ' + cl.join(' + ') };
+    }
+    // -mente adverbs: "realmente", "fácilmente", "sinceramente"
+    if (/.{3}mente$/.test(w)) { const b = lookupBase(w.slice(0, -5)) || lookupBase(w.slice(0, -6) + 'o'); if (b) return { w: b.w, en: b.en, form: 'adverb (-ly)' }; }
+    // -ísimo: "riquísima" → rico, "facilísimo" → fácil, "larguísimo" → largo
+    const s2 = noAcc(w).match(/^(.{2,}?)isim(o|a|os|as)$/);
+    if (s2) {
+      const st = s2[1];
+      for (const c of [st + 'o', st + 'e', st, st.replace(/qu$/, 'c') + 'o', st.replace(/gu$/, 'g') + 'o', st.replace(/c$/, 'z'), st.replace(/qu$/, 'c') + 'a']) {
+        const k = L[c] ? c : byKey(c); if (k && L[k]) return { w: k, en: L[k], form: 'very (-ísimo)' };
+        const b = lookupBase(c); if (b) return { w: b.w, en: b.en, form: 'very (-ísimo)' };
+      }
+    }
+    // plurals of words written with their accent dropped or added: "estuches" → estuche, "jóvenes" → joven, "canciones" → canción
+    const pl = w.match(/^(.+?)(es|s)$/);
+    if (pl) for (const c of [pl[1], w.slice(0, -1)]) { const k = byKey(c); if (k) return { w: k, en: L[k], form: 'plural' }; }
+    return null;
+  };
+  function lookupBase(w) {
     if (!w) return null;
     const L = SP.lexicon; if (L[w]) return { w, en: L[w] };
     if (SP.morph && SP.morph.analyse) {

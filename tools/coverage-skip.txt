@@ -1,0 +1,7 @@
+# Words in course texts that are not dictionary entries (names, brands, abbreviations). One or more per line.
+# English words quoted in Spanish sentences ("¿Cómo se dice "weekend"?") and in grammar examples
+the to you is be called letter homework weekend newspaper classroom order information
+# abbreviations, brand and proper names that also appear in lower case
+rd hamra antecessor polio
+rights veintiun
+imperf indicative inf news subj subjunctive

@@ -333,7 +333,7 @@
         const r = await C.requestFeedback({ unitId: u.id, level: u.id.slice(0, 2), unitTitle: u.title, goals: u.goals || [], task: P.writing, words: P.words || '', checklist: P.checklist || [], text });
         last = { feedback: r.feedback, submitted: text, created_at: r.created_at };
         out.innerHTML = renderFeedback(r.feedback, text, ta.value, r.created_at);
-        note.textContent = r.remaining != null ? r.remaining + ' AI check' + (r.remaining === 1 ? '' : 's') + ' left today.' : '';
+        note.textContent = r.remaining != null ? (r.bonus ? r.todayLeft + ' AI check' + (r.todayLeft === 1 ? '' : 's') + ' left today, plus ' + r.bonus + ' extra.' : r.remaining + ' AI check' + (r.remaining === 1 ? '' : 's') + ' left today.') : '';
         SP.logActivity('AI feedback on writing: ' + u.title);
       } catch (e) { note.textContent = e.message || String(e); }
       btn.disabled = false;
@@ -438,11 +438,18 @@
   }
   const DICT = { sort: 'rec', page: 1, q: '' }; // kept while the app is open
   function dictionary() {
-    main().innerHTML = '<div class="crumbs"><a href="#/">Home</a> › Dictionary</div><h1>Course dictionary</h1><p class="muted">Every word from every unit. Search in Spanish or English.</p>' +
+    main().innerHTML = '<div class="crumbs"><a href="#/">Home</a> › Dictionary</div><h1>Course dictionary</h1><p class="muted">Every word used in the course: unit word lists, reading glossaries and the words that appear in texts and exercises. Search in Spanish or English (any form works: <i>estuches</i>, <i>dímelo</i>, <i>fuimos</i>).</p>' +
       '<input id="d-q" class="free" placeholder="Search…">' +
       '<div class="row d-tools"><label class="small">Sort <select id="d-sort"><option value="rec">Recommended (course order)</option><option value="az">Alphabetical A → Z</option><option value="za">Alphabetical Z → A</option></select></label></div>' +
       '<div id="d-list" class="card"></div>';
+    // unit word lists first (course order), then reading glossaries, then the extra and basic word lists:
+    // every word used anywhere in the course can be found here
     const all = SP.allUnits().filter((u) => u.data).flatMap((u) => SP.vocabList(u.data).map((v) => Object.assign({ L: u.level, n: u.n }, v)));
+    const have = new Set(all.map((v) => SP.norm(v.es)));
+    const more = (list, tag) => list.forEach((v) => { const k = SP.norm(v.es); if (!have.has(k)) { have.add(k); all.push(Object.assign({ tag }, v)); } });
+    SP.allUnits().filter((u) => u.data && u.data.reading && u.data.reading.gloss).forEach((u) => more(SP.parseVocab(u.data.reading.gloss).flatMap((g) => g.items), u.level + '·' + u.n + ' reading'));
+    if (SP.extraLexicon) more(SP.parseVocab(SP.extraLexicon).flatMap((g) => g.items), 'extra');
+    if (SP.coreLexicon) more(SP.parseVocab(SP.coreLexicon).flatMap((g) => g.items), 'basic');
     const key = (v) => SP.norm(v.es).replace(/^(el\/la|los\/las|el|la|los|las|un|una|unos|unas) /, '');
     const PER = 100;
     const pager = (page, pages) => pages < 2 ? '' : `<div class="pager row">
@@ -454,13 +461,20 @@
     const draw = (scroll) => {
       const q = SP.norm(DICT.q || '');
       let r = q ? all.filter((v) => SP.norm(v.es).includes(q) || SP.norm(v.en).includes(q)) : all.slice();
+      // a form of a word ("estuches", "dímelo", "fuimos"): show its dictionary entry first
+      const lk = q && !/\s/.test(q) ? SP.lookup(DICT.q.trim()) : null;
+      if (lk) {
+        const base = SP.norm(lk.w), isIt = (v) => SP.norm(v.es).replace(/\(.*?\)/g, ' ').split(/[\s\/,;]+/).includes(base);
+        const exact = (v) => SP.norm(v.es).replace(/\(.*?\)/g, '').replace(/^(el|la|los|las)\s+/, '').trim().split(/\s*[\/,;]\s*/)[0] === base;
+        const top = all.filter(isIt).sort((a, b) => exact(b) - exact(a)); r = top.concat(r.filter((v) => !top.includes(v)));
+      }
       if (DICT.sort !== 'rec') { r.sort((a, b) => key(a).localeCompare(key(b), 'es')); if (DICT.sort === 'za') r.reverse(); }
       const pages = Math.max(1, Math.ceil(r.length / PER));
       DICT.page = Math.min(Math.max(1, DICT.page), pages);
       const from = (DICT.page - 1) * PER, shown = r.slice(from, from + PER);
       const info = (q ? r.length + ' results' : all.length + ' words in the course') + (r.length ? ' · showing ' + (from + 1) + '–' + (from + shown.length) : '');
       const box = SP.$('#d-list');
-      box.innerHTML = '<p class="muted small">' + info + '</p>' + pager(DICT.page, pages) + '<div class="vgrid">' + shown.map((v) => `<div class="vitem"><button class="say" data-say="${esc(SP.cleanEs(v.es))}">🔊</button><div><div class="es">${esc(v.es)} <span class="pill tiny">${v.L}·${v.n}</span> <a class="pill tiny" href="#/forms/${encodeURIComponent(v.es.replace(/^(el|la|los|las)\s+/, '').split(/\s*\/\s*|\s*;/)[0].replace(/\s*\(.*?\)/g, '').trim())}" title="All forms">forms</a></div><div class="en">${esc(v.en)}</div></div></div>`).join('') + '</div>' + pager(DICT.page, pages);
+      box.innerHTML = '<p class="muted small">' + info + '</p>' + pager(DICT.page, pages) + '<div class="vgrid">' + shown.map((v) => `<div class="vitem"><button class="say" data-say="${esc(SP.cleanEs(v.es))}">🔊</button><div><div class="es">${esc(v.es)} <span class="pill tiny"${v.tag === 'extra' || v.tag === 'basic' ? ' title="Used in the course texts and exercises"' : ''}>${v.tag || v.L + '·' + v.n}</span> <a class="pill tiny" href="#/forms/${encodeURIComponent(v.es.replace(/^(el|la|los|las)\s+/, '').split(/\s*\/\s*|\s*;/)[0].replace(/\s*\(.*?\)/g, '').trim())}" title="All forms">forms</a></div><div class="en">${esc(v.en)}</div></div></div>`).join('') + '</div>' + pager(DICT.page, pages);
       const go = (n) => { DICT.page = n; draw(true); };
       box.querySelectorAll('[data-pg]').forEach((b) => { b.onclick = () => go(+b.dataset.pg); });
       box.querySelectorAll('.pg-in').forEach((i) => {
@@ -491,6 +505,46 @@
       <div class="card"><h2>Test results</h2><div class="tbl"><table><thead><tr><th>Level</th>${Array.from({ length: 12 }, (_, i) => '<th>' + (i + 1) + '</th>').join('')}<th>Exam</th></tr></thead><tbody>${SP.LEVELS.map((L) => '<tr><td><b>' + L + '</b></td>' + SP.levelUnits(L).map((u) => { const t = st.tests[u.id]; return '<td class="' + (t ? (t.passed ? 'okc' : 'badc') : '') + '">' + (t ? t.best : '·') + '</td>'; }).join('') + '<td class="' + (st.tests['exam-' + L] ? (st.tests['exam-' + L].passed ? 'okc' : 'badc') : '') + '">' + (st.tests['exam-' + L] ? st.tests['exam-' + L].best : '·') + '</td></tr>').join('')}</tbody></table></div></div>`;
   }
 
+  /* ======================= ADMIN: AI checks (only for rows in app_admins) ======================= */
+  function adminCard(el) {
+    const C = SP.cloud; el.hidden = false;
+    el.innerHTML = `<h2>🛠 Admin: AI writing checks</h2>
+      <p class="muted small">Give a user (or yourself) more AI checks. <b>Daily limit</b> replaces the default for that user (empty = default).
+      <b>Extra checks</b> are used only after the day's limit is reached and never expire. A failed check is always given back.</p>
+      <div class="row"><input id="ad-email" class="free" type="email" placeholder="user@example.com" autocomplete="off" style="flex:1;min-width:14rem">
+        <button class="btn" id="ad-me">Me</button><button class="btn primary" id="ad-get">Look up</button></div>
+      <div id="ad-user"></div><p id="ad-msg" class="small"></p>
+      <details id="ad-list"><summary>Users with a custom allowance</summary><div id="ad-rows" class="small muted">Loading…</div></details>`;
+    const $ = (q) => el.querySelector(q), say = (t, bad) => { $('#ad-msg').textContent = t; $('#ad-msg').className = 'small ' + (bad ? 'bad-t' : 'muted'); };
+    const show = (d) => {
+      const lim = d.daily_limit == null ? d.default_limit : d.daily_limit;
+      $('#ad-user').innerHTML = `<div class="ad-box"><div><b>${esc(d.user.email)}</b></div>
+        <div class="small muted">Today: <b>${d.used_today}</b> of ${lim} used${d.daily_limit == null ? ' (default limit)' : ' (custom limit)'} · extra checks left: <b>${d.bonus}</b>${d.updated_at ? ' · changed ' + esc(d.updated_at.slice(0, 10)) : ''}</div>
+        <div class="row"><label class="small">Daily limit <input id="ad-lim" type="number" min="0" max="1000" value="${d.daily_limit == null ? '' : d.daily_limit}" placeholder="${d.default_limit} (default)" style="width:7.5rem"></label>
+          <button class="btn" id="ad-save-lim">Save limit</button></div>
+        <div class="row"><label class="small">Extra checks <input id="ad-add" type="number" min="-100000" max="100000" value="10" style="width:6rem"></label>
+          <button class="btn" id="ad-add-btn">Add</button><button class="btn ghost" id="ad-zero">Set to 0</button></div>
+        <div class="row"><input id="ad-note" class="free" placeholder="Note (optional, e.g. why)" value="${esc(d.note || '')}" maxlength="300" style="flex:1"><button class="btn ghost" id="ad-save-note">Save note</button></div></div>`;
+      const set = async (p, done) => { try { show(await C.aiAdmin(Object.assign({ action: 'set', email: d.user.email }, p))); say(done); loadList(); } catch (e) { say(e.message, true); } };
+      $('#ad-save-lim').onclick = () => { const v = $('#ad-lim').value.trim(); set({ daily_limit: v === '' ? null : parseInt(v, 10) }, v === '' ? 'Back to the default limit.' : 'Daily limit saved.'); };
+      $('#ad-add-btn').onclick = () => { const n = parseInt($('#ad-add').value, 10); if (!n) return say('Enter a number (negative to remove).', true); set({ bonus_add: n }, (n > 0 ? 'Added ' : 'Removed ') + Math.abs(n) + ' extra check' + (Math.abs(n) === 1 ? '' : 's') + '.'); };
+      $('#ad-zero').onclick = () => set({ bonus_set: 0 }, 'Extra checks set to 0.');
+      $('#ad-save-note').onclick = () => set({ note: $('#ad-note').value }, 'Note saved.');
+    };
+    const lookUp = async () => { const email = $('#ad-email').value.trim(); if (!email) return say('Enter an e-mail address.', true); say('Looking up…'); try { show(await C.aiAdmin({ action: 'get', email })); say(''); } catch (e) { $('#ad-user').innerHTML = ''; say(e.message, true); } };
+    $('#ad-get').onclick = lookUp; $('#ad-email').onkeydown = (e) => { if (e.key === 'Enter') lookUp(); };
+    $('#ad-me').onclick = () => { $('#ad-email').value = (C.user && C.user.email) || ''; lookUp(); };
+    const loadList = async () => {
+      try {
+        const r = await C.aiAdmin({ action: 'list' });
+        $('#ad-rows').innerHTML = r.users.length ? '<table class="ad-tbl"><thead><tr><th>User</th><th>Daily limit</th><th>Extra</th><th>Note</th></tr></thead><tbody>' + r.users.map((u) =>
+          `<tr><td><a href="#" data-e="${esc(u.email)}">${esc(u.email)}</a></td><td>${u.daily_limit == null ? r.default_limit + ' (default)' : u.daily_limit}</td><td>${u.bonus}</td><td>${esc(u.note || '')}</td></tr>`).join('') + '</tbody></table>' : 'Nobody yet: everyone has the default ' + r.default_limit + ' checks a day.';
+        $('#ad-rows').querySelectorAll('[data-e]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); $('#ad-email').value = a.dataset.e; lookUp(); }; });
+      } catch (e) { $('#ad-rows').textContent = e.message; }
+    };
+    loadList();
+  }
+
   /* ======================= SETTINGS ======================= */
   function settings() {
     const s = SP.state.settings;
@@ -513,6 +567,7 @@
       <div class="card"><h2>📲 App</h2><p class="muted small">Install Camino al B2 on your phone, tablet or computer: it opens like an app, full screen, and works offline once loaded.</p>
         <div class="row"><button class="btn primary" id="s-install" hidden>⬇ Install app</button></div><p class="small" id="s-ios" hidden>On iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
         <p class="muted small" id="s-inst-note"></p></div>
+      <div class="card" id="admin-card" hidden></div>
       <div class="card"><h2>Backup</h2><p class="muted small">${SP.cloud && SP.cloud.user ? 'Your progress is synced to your account. You can still export a copy.' : 'Your progress is stored in this browser. Export it regularly, or create an account to sync it.'}</p>
         <div class="row"><button class="btn" id="s-exp">⬇ Export progress</button><label class="btn">⬆ Import<input type="file" id="s-imp" accept=".json" hidden></label><button class="btn bad" id="s-reset">Reset everything</button></div></div>`;
     SP.installUI(SP.$('#s-install'), SP.$('#s-ios')); SP.$('#s-inst-note').textContent = (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'You are using the installed app.' : 'No install button? Use your browser menu: “Install app” or “Add to Home screen”.';
@@ -528,6 +583,7 @@
       if (confirm('Delete ALL progress, test results and your vocabulary deck' + (cloud ? ', on this device AND in your account' : '') + '? This cannot be undone.')) { SP.resetAll(); SP.save(); if (cloud) SP.cloud.overwriteRemote(); go('#/'); }
     };
     if (SP.cloud) SP.cloud.renderAccount(SP.$('#account-card'));
+    if (SP.cloud && SP.cloud.isAdmin) SP.cloud.isAdmin().then((ok) => { const el = SP.$('#admin-card'); if (ok && el) adminCard(el); }).catch(() => {});
   }
 
   /* ======================= GUIDE ======================= */

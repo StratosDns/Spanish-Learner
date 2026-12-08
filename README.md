@@ -76,6 +76,13 @@ Limits and cost: `DAILY_LIMIT` checks per user per UTC day (default 10). Texts a
 costs $2 / $10 per million input/output tokens, so one check costs a few cents (about $0.02–0.05). Server-side refusal fallback
 (`fallbacks: "default"`) is enabled, so a rare false refusal is retried on another model in the same call.
 
+**Giving users more AI checks (admins).** Run `database/002_ai_quota.sql`, then make yourself an admin in the SQL editor
+(the `insert into public.app_admins …` line at the top of that script, with your e-mail), and deploy the second function:
+`supabase functions deploy ai-admin`. Admins then see **Settings → Admin: AI writing checks**: look up any user by e-mail
+(or press *Me*), see how many checks they used today, set their own **daily limit** (empty = the default) and add or
+remove **extra checks**. Extra checks are used only after the day's limit is reached, never expire, and a failed check is
+given back. Admin rights can only be granted in the SQL editor, never from the app.
+
 Local development with the cloud: copy `.env.example` to `.env`, fill it in, and run `npm run config:local` (or `start.bat`).
 
 ### Sign-in, install and themes
@@ -124,9 +131,11 @@ docs/CURRICULUM.md    syllabus and design rationale
 docs/CONTENT_FORMAT.md  how to write or edit units
 docs/PROGRESS.md      build log (read this first when continuing development)
 tools/validate.js     content checker: `node tools/validate.js`
+tools/check-coverage.js  every Spanish word used in texts and exercises must be in the dictionary: `npm run coverage`
 tools/build.js        deployment build → dist/ (+ config from environment variables)
 tools/test-morph.js   184 conjugation/inflection/English tests: `node tools/test-morph.js`
 supabase/functions/writing-feedback/index.ts  Edge Function: AI writing feedback (Claude Sonnet 5.5)
+supabase/functions/ai-admin/index.ts          Edge Function: admins change a user's AI-check allowance
 vercel.json           Vercel build settings and security headers
 package.json          npm scripts: build, config:local, test
 .env.example          the environment variables the build reads

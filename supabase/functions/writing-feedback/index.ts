@@ -7,7 +7,8 @@
 //   ALLOWED_ORIGINS     optional, comma-separated, e.g. https://your-app.vercel.app,http://localhost:8765
 // Provided automatically by Supabase: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 //
-// Needs database/001_writing_feedback.sql.
+// Needs database/001_writing_feedback.sql and 002_ai_quota.sql (per-user limits and extra checks set by an admin
+// with the ai-admin function: the daily limit applies first, then extra checks are used one by one).
 
 import Anthropic from "npm:@anthropic-ai/sdk@^1.18.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -105,12 +106,22 @@ function reply(req: Request, status: number, body: unknown): Response {
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\u0000/g, "").trim().slice(0, max) : "");
 const startOfUtcDay = () => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d.toISOString(); };
 
+// checks used today that count towards the daily limit (not the ones paid with an extra check)
 async function usedToday(userId: string): Promise<number> {
   const { count, error } = await admin.from("writing_feedback").select("id", { count: "exact", head: true })
-    .eq("user_id", userId).in("status", ["pending", "done"]).gte("created_at", startOfUtcDay());
+    .eq("user_id", userId).eq("paid_by_bonus", false).in("status", ["pending", "done"]).gte("created_at", startOfUtcDay());
   if (error) throw error;
   return count ?? 0;
 }
+// this user's allowance: their own daily limit if an admin set one, and extra checks left
+async function allowance(userId: string): Promise<{ limit: number; bonus: number }> {
+  const { data, error } = await admin.from("ai_quota").select("daily_limit, bonus").eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  return { limit: data?.daily_limit ?? DAILY_LIMIT, bonus: data?.bonus ?? 0 };
+}
+const limitMsg = (limit: number) => limit === 0
+  ? "AI checks are not available on your account right now."
+  : `You have used today's ${limit} AI check${limit === 1 ? "" : "s"}. More tomorrow!`;
 
 /* ---------------- handler ---------------- */
 Deno.serve(async (req) => {
@@ -144,10 +155,12 @@ Deno.serve(async (req) => {
   if ((text.match(/\S+/g) ?? []).length < 5) return reply(req, 400, { error: "Write at least a few sentences first." });
   if (text.length > MAX_TEXT) return reply(req, 413, { error: `Your text is too long (maximum ${MAX_TEXT} characters).` });
 
-  // 3. daily quota: reserve a slot first, so parallel requests cannot pass the limit
+  // 3. quota: the day's limit first, then extra checks. Reserve a slot first, so parallel requests cannot pass it.
+  let quota: { limit: number; bonus: number };
   try {
-    if (await usedToday(userId) >= DAILY_LIMIT) {
-      return reply(req, 429, { error: `You have used today's ${DAILY_LIMIT} AI checks. More tomorrow!`, remaining: 0 });
+    quota = await allowance(userId);
+    if (await usedToday(userId) >= quota.limit && quota.bonus <= 0) {
+      return reply(req, 429, { error: limitMsg(quota.limit), remaining: 0 });
     }
   } catch (e) { console.error("quota", e); return reply(req, 500, { error: "Could not check your daily limit." }); }
 
@@ -156,14 +169,23 @@ Deno.serve(async (req) => {
     .select("id").single();
   if (insErr || !row) { console.error("insert", insErr); return reply(req, 500, { error: "Could not save your request." }); }
 
-  const used = await usedToday(userId).catch(() => DAILY_LIMIT);
-  if (used > DAILY_LIMIT) {
-    await admin.from("writing_feedback").delete().eq("id", row.id);
-    return reply(req, 429, { error: `You have used today's ${DAILY_LIMIT} AI checks. More tomorrow!`, remaining: 0 });
+  const used = await usedToday(userId).catch(() => Number.MAX_SAFE_INTEGER);
+  let paidByBonus = false;
+  if (used > quota.limit) { // over today's limit: pay with an extra check, if there is one left
+    const { data: ok, error: bErr } = await admin.rpc("ai_use_bonus", { p_user: userId });
+    if (bErr || !ok) {
+      if (bErr) console.error("bonus", bErr);
+      await admin.from("writing_feedback").delete().eq("id", row.id);
+      return reply(req, 429, { error: limitMsg(quota.limit), remaining: 0 });
+    }
+    paidByBonus = true; quota.bonus -= 1;
+    await admin.from("writing_feedback").update({ paid_by_bonus: true }).eq("id", row.id);
   }
-  const remaining = Math.max(0, DAILY_LIMIT - used);
+  const todayLeft = Math.max(0, quota.limit - (paidByBonus ? quota.limit : used));
+  const remaining = todayLeft + Math.max(0, quota.bonus);
   const fail = async (status: "failed" | "refused", msg: string, httpStatus: number, detail?: string) => {
     await admin.from("writing_feedback").update({ status, error: (detail ?? msg).slice(0, 500) }).eq("id", row.id);
+    if (paidByBonus) await admin.rpc("ai_refund_bonus", { p_user: userId }); // a failed check costs nothing
     return reply(req, httpStatus, { error: msg, remaining: remaining + 1 });
   };
 
@@ -217,5 +239,5 @@ Deno.serve(async (req) => {
     output_tokens: usage.output_tokens ?? null,
   }).eq("id", row.id);
 
-  return reply(req, 200, { feedback, remaining, model: response.model ?? MODEL, created_at: new Date().toISOString() });
+  return reply(req, 200, { feedback, remaining, todayLeft, bonus: Math.max(0, quota.bonus), model: response.model ?? MODEL, created_at: new Date().toISOString() });
 });

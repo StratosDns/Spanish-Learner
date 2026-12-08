@@ -87,3 +87,11 @@ A fill-in blank needs a hint whenever the sentence alone does not decide the wor
 (*hay/está*, *lo/la*, *por/para*, the verb named in the hint) need none. A content word (noun, adjective, verb,
 idiom) does: give its English meaning, e.g. `f|Hans es alemán y Greta es {alemana}.|(German · Greta is a woman)`,
 `f|El examen fue pan {comido}.|(a piece of cake)`. The 4th field (English translation) only appears after answering.
+
+## Every word must be in the dictionary
+Every Spanish word used in a reading, dialogue, model text, exercise or grammar example (`>> …`) must be findable in the
+dictionary: in a unit word list, a reading glossary, `data/dictionary.js` or `data/syllabus.js`, or as a form of one of them
+(plural, feminine, any verb form, pronouns attached to a verb, *-mente*, *-ísimo*). `npm test` runs
+`tools/check-coverage.js`, which lists any word that is not, with where it appears. Add new words to the unit's `vocab`
+if students should learn them, otherwise to the last section of `data/dictionary.js`. Names and English words quoted in
+a Spanish sentence go in `tools/coverage-skip.txt`.

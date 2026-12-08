@@ -352,3 +352,10 @@ body.gated { background: #fff; } :root[data-theme="dark"] body.gated { backgroun
   background: linear-gradient(90deg, var(--red), #f1bf00 var(--pct, 0%), var(--line) var(--pct, 0%)); }
 #lp-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--red); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 #lp-seek::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--red); }
+
+/* admin: AI checks */
+.ad-box { margin: .6rem 0; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 12px; }
+.ad-box input[type=number] { padding: .35rem .5rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; margin-left: .3rem; }
+.ad-tbl { width: 100%; border-collapse: collapse; margin-top: .4rem; }
+.ad-tbl th, .ad-tbl td { text-align: left; padding: .3rem .4rem; border-bottom: 1px solid var(--line); }
+.bad-t { color: var(--red); }

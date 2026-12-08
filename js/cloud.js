@@ -234,6 +234,28 @@
     return data;
   };
 
+  /* ---------------- admin: AI-check allowances (Edge Function "ai-admin", database/002) ---------------- */
+  C.isAdmin = async function () {
+    if (!C.feedbackAvailable()) return false;
+    const { data, error } = await client.from('app_admins').select('user_id').eq('user_id', C.user.id).maybeSingle();
+    return !error && !!data;
+  };
+  C.aiAdmin = async function (payload) {
+    if (!C.feedbackAvailable()) throw new Error('Sign in first.');
+    const { data, error } = await client.functions.invoke('ai-admin', { body: payload });
+    if (error) {
+      let m = '';
+      try { const j = await error.context.json(); m = j && j.error; } catch (e) { /* not JSON */ }
+      throw new Error(m || (/fetch|network|relay/i.test(error.message || '') ? 'Could not reach the server.' : error.message || 'Request failed.'));
+    }
+    return data;
+  };
+  C.myExtraChecks = async function () { // extra AI checks an admin gave this user
+    if (!C.feedbackAvailable()) return 0;
+    const { data, error } = await client.from('ai_quota').select('bonus').eq('user_id', C.user.id).maybeSingle();
+    return !error && data ? data.bonus : 0;
+  };
+
   /* ---------------- account UI (rendered inside Settings) ---------------- */
   let mode = 'signin';
   const friendly = (m) => (/failed to fetch|network/i.test(m || '') ? 'Could not reach the server. Check your internet connection and try again.' : m);
