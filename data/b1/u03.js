@@ -217,9 +217,9 @@ The imperative is not the only way to give rules and advice.
 >> Si vas a Madrid en agosto, no olvides la crema solar. | If you go to Madrid in August, don't forget sunscreen.
 >> Si tienes dudas, pregúntame. | If you have questions, ask me.`,
       ex: [
-        'f|{Prohibido} fumar en todo el edificio.|',
-        'f|No se {puede} entrar con comida.|',
-        'f|Es {obligatorio} llevar el cinturón de seguridad.|',
+        'f|{Prohibido} fumar en todo el edificio.|(forbidden)',
+        'f|No se {puede} entrar con comida.|(you cannot)',
+        'f|Es {obligatorio} llevar el cinturón de seguridad.|(compulsory)',
         'f|Es mejor que no {lleves} mucho dinero encima. (llevar, tú)|',
         'f|Más vale que te {des} prisa. (dar, tú)|',
         'f|Te aconsejo que no {confíes} en él. (confiar)|',

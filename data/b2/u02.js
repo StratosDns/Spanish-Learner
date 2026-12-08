@@ -158,7 +158,7 @@ Elegant and very common in speech and writing:
         'f|{De} ser así, cancelaríamos la reunión.|(if that were the case)',
         'f|De {tener} más tiempo, haría un máster.|(de + infinitive)',
         'f|En caso de que no {puedas} venir, llámame. (poder, tú)|',
-        'f|En caso de {emergencia}, rompa el cristal.|',
+        'f|En caso de {emergencia}, rompa el cristal.|(emergency)',
         'f|Suponiendo que {aceptaras/aceptases} el trabajo, ¿cuándo empezarías? (aceptar, tú)|',
         'f|¿Y {si} nos vamos de vacaciones a Cuba?|(what if)',
         'f|Yo que tú, se lo {diría}. (decir)|',

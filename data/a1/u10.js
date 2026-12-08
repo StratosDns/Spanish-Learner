@@ -159,7 +159,7 @@ Just like English "going to":
         't|We are going to the beach.|Vamos a la playa.|Nosotros vamos a la playa.',
         'o|El sábado vamos a ir de excursión a la montaña.|On Saturday we\'re going to go on a trip to the mountains.',
         'c|Mañana voy a el museo.|Mañana voy al museo.',
-        'c|Ellos va a jugar al tenis.|Ellos van a jugar al tenis.|Van a jugar al tenis.'
+        'c|Ellos va a jugar al tenis.|Ellos van a jugar al tenis.|Van a jugar al tenis.|Él va a jugar al tenis.|Ella va a jugar al tenis.'
       ]
     },
     {
@@ -201,7 +201,7 @@ After **con**: *conmigo* (with me), *contigo* (with you). Other people: *con él
         'm|"¿Dónde quedamos?" means…|*Where shall we meet?|Where are we staying?|Where are we?',
         'f|¿Quieres venir al concierto {conmigo}?|(with me)',
         'f|—¿A qué hora {quedamos}? —A las nueve.|(quedar, nosotros)',
-        'f|Lo {siento}, no puedo.|',
+        'f|Lo {siento}, no puedo.|(I\'m sorry)',
         'f|Es {que} tengo que estudiar.|(introducing an excuse)',
         'f|¿Por {qué} no vamos a la playa?|(why don\'t we)',
         't|Do you fancy going for a walk? (informal)|¿Te apetece pasear?|¿Te apetece dar un paseo?',
@@ -252,7 +252,7 @@ Months are **masculine** and written in **lower case**: *enero, febrero, marzo�
         'm|The season after summer is…|*el otoño|la primavera|el invierno',
         'm|"My birthday is on 5 May."|*Mi cumpleaños es el cinco de mayo.|Mi cumpleaños es en cinco mayo.|Mi cumpleaños es cinco de Mayo.',
         'f|Navidad es el veinticinco {de} diciembre.|',
-        'f|Voy de vacaciones {en} agosto.|',
+        'f|Voy de vacaciones {en} agosto.|(in August)',
         'f|El primer mes del año es {enero}.|',
         'f|El último mes del año es {diciembre}.|',
         't|What\'s the weather like?|¿Qué tiempo hace?',

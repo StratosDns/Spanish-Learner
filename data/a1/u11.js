@@ -158,7 +158,7 @@ décimo/a = tenth
         't|I don\'t know. (information)|No sé.|No lo sé.|Yo no sé.',
         't|I\'m going out tonight.|Salgo esta noche.|Esta noche salgo.|Voy a salir esta noche.',
         't|Do you know Pedro? (informal)|¿Conoces a Pedro?',
-        'c|Yo hace la cena todos los días.|Yo hago la cena todos los días.|Hago la cena todos los días.',
+        'c|Yo hace la cena todos los días.|Yo hago la cena todos los días.|Hago la cena todos los días.|Él hace la cena todos los días.|Ella hace la cena todos los días.',
         'c|Yo sé a tu hermano.|Yo conozco a tu hermano.|Conozco a tu hermano.'
       ]
     },

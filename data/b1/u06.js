@@ -121,7 +121,7 @@ Before learning full *si* conditionals (B2), you can make hypotheses with:
         't|Without you, I couldn\'t do it. (tú)|Sin ti, no podría hacerlo.|Sin ti no podría hacerlo.|Sin ti no lo podría hacer.',
         't|She said she would call.|Dijo que llamaría.|Ella dijo que llamaría.',
         'c|Con más dinero, compraré una casa más grande.|Con más dinero, compraría una casa más grande.',
-        'c|Me dijo que llegará tarde ayer.|Me dijo que llegaría tarde.'
+        'c|Me dijo que llegará tarde ayer.|Me dijo que llegaría tarde.|Me dijo ayer que llegaría tarde.|Ayer me dijo que llegaría tarde.'
       ]
     },
     {
@@ -201,7 +201,7 @@ Spanish uses the **future** and the **conditional** to make **guesses** (conject
         'f|¿{Podría} indicarme dónde está el baño? (poder, usted)|',
         'f|¿Le {importaría} esperar un momento? (importar)|',
         'f|Me {gustaría} hacer una reclamación. (gustar)|',
-        'f|¿Sería tan {amable} de ayudarme?|',
+        'f|¿Sería tan {amable} de ayudarme?|(Would you be so kind…?)',
         'f|{Podríamos} cenar fuera esta noche, ¿no? (poder, nosotros)|',
         'f|{Convendría} llegar con tiempo. (convenir)|',
         't|Could you help me? (usted)|¿Podría ayudarme?|¿Me podría ayudar?',

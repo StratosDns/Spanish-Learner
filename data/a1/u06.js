@@ -142,8 +142,8 @@ The Spanish present tense covers three English forms: *hablo* = "I speak", "I'm 
         't|I don\'t eat meat.|No como carne.|Yo no como carne.',
         't|Where do you work? (informal)|¿Dónde trabajas?|¿Dónde trabajas tú?',
         't|We study Spanish on Mondays.|Estudiamos español los lunes.|Nosotros estudiamos español los lunes.',
-        'c|Yo vivo en Londres y trabaja en un hotel.|Yo vivo en Londres y trabajo en un hotel.|Vivo en Londres y trabajo en un hotel.',
-        'c|Nosotros comimos a las dos todos los días.|Nosotros comemos a las dos todos los días.|Comemos a las dos todos los días.'
+        'c|Yo vivo en Londres y trabaja en un hotel.|Yo vivo en Londres y trabajo en un hotel.|Vivo en Londres y trabajo en un hotel.|Él vive en Londres y trabaja en un hotel.|Ella vive en Londres y trabaja en un hotel.',
+        'c|Nosotros comimos a las dos todos los días.|Nosotros comemos a las dos todos los días.|Comemos a las dos todos los días.|Nosotros comíamos a las dos todos los días.|Comíamos a las dos todos los días.'
       ]
     },
     {
@@ -187,7 +187,7 @@ With a time: **de la mañana / de la tarde / de la noche**. Without a time: **po
         'f|(11:50) Son las doce {menos} diez.|',
         'f|(1:30) {Es} la una y {media}.|',
         'f|La clase empieza {a} {las} nueve.|',
-        'f|Desayuno a las ocho de la {mañana}.|',
+        'f|Desayuno a las ocho de la {mañana}.|(in the morning)',
         'f|Trabajo {por} la tarde.|(no specific time)',
         'm|"Ceno a las diez ___"|*de la noche|por la noche|en la noche',
         't|What time is it?|¿Qué hora es?',

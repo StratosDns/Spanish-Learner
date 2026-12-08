@@ -102,7 +102,7 @@ conseguir (e>i) = to get, to achieve
       ex: [
         'f|Estudio español para {trabajar} en México. (same subject)|',
         'f|Te lo explico para que lo {entiendas}. (entender, tú)|',
-        'f|Ahorro para {comprar} un coche.|',
+        'f|Ahorro para {comprar} un coche.|(to buy)',
         'f|Cierra la puerta para que no {entre} el frío. (entrar)|',
         'f|Habla despacio para que te {entiendan}. (entender, ellos)|',
         'f|Te llamo para {preguntarte} una cosa. (preguntar + te)|',

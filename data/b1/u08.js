@@ -173,7 +173,7 @@ This is one of the most important B1 rules.
         't|I\'m looking for a flatmate who is tidy.|Busco un compañero de piso que sea ordenado.|Busco una compañera de piso que sea ordenada.',
         't|I don\'t know anyone who lives in Lima.|No conozco a nadie que viva en Lima.',
         't|Is there anyone who speaks English?|¿Hay alguien que hable inglés?',
-        'c|Busco un hotel que está cerca de la playa.|Busco un hotel que esté cerca de la playa.',
+        'c|Busco un hotel que está cerca de la playa. (any hotel: I do not know one yet)|Busco un hotel que esté cerca de la playa.',
         'c|No hay ningún tren que sale hoy.|No hay ningún tren que salga hoy.'
       ]
     },
@@ -202,12 +202,12 @@ When you don't know a word, **define** it! This is a key communication strategy.
 >> ¿Qué significa "…"? / ¿Qué quiere decir "…"? | What does "…" mean?
 >> ¿Cómo se llama la cosa que…? | What's the thing that… called?`,
       ex: [
-        'f|Un sacacorchos es un objeto que {sirve} para abrir botellas de vino.|',
+        'f|Un sacacorchos es un objeto que {sirve} para abrir botellas de vino.|(is used for)',
         'f|Un hospital es un sitio {donde} curan a los enfermos.|',
         'f|Un cartero es una persona {que} reparte cartas.|',
         'f|El insomnio es {lo} {que} tienes cuando no puedes dormir.|',
-        'f|¿Qué {significa} "madrugar"? —Levantarse muy temprano.|',
-        'f|Un paraguas es algo que se {usa} para no mojarse.|',
+        'f|¿Qué {significa} "madrugar"? —Levantarse muy temprano.|(mean)',
+        'f|Un paraguas es algo que se {usa} para no mojarse.|(is used)',
         'm|"It\'s used for cutting."|*Sirve para cortar.|Sirve de cortando.|Es para que corta.',
         'm|"What does \'sobremesa\' mean?"|*¿Qué quiere decir "sobremesa"?|¿Qué dice "sobremesa"?|¿Cómo significa "sobremesa"?',
         'm|Definition of "un aeropuerto":|*Es un lugar donde despegan y aterrizan los aviones.|Es una persona que vuela.|Es lo que vuela.',

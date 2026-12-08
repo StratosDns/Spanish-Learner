@@ -136,8 +136,8 @@ When you **deny** or **doubt**, the clause is no longer presented as fact → **
         't|I don\'t think it\'s a good idea.|No creo que sea una buena idea.',
         't|I think it\'s a good idea.|Creo que es una buena idea.|Pienso que es una buena idea.',
         't|I doubt that he knows.|Dudo que lo sepa.|Dudo que sepa.',
-        'c|No creo que el examen es difícil.|No creo que el examen sea difícil.',
-        'c|Creo que María esté en casa.|Creo que María está en casa.'
+        'c|No creo que el examen es difícil.|No creo que el examen sea difícil.|Creo que el examen es difícil.',
+        'c|Creo que María esté en casa.|Creo que María está en casa.|No creo que María esté en casa.'
       ]
     },
     {
@@ -186,10 +186,10 @@ When you **deny** or **doubt**, the clause is no longer presented as fact → **
         'm|"Sorry to interrupt, but…"|*Perdona que te interrumpa, pero…|Perdona que te interrumpes, pero…|Perdón de interrumpir tú, pero…',
         'm|—No me parece justo. —(agree) ___|*Yo tampoco.|Yo también.|A mí sí.',
         'm|"What do you think of the new law?"|*¿Qué te parece la nueva ley?|¿Qué te piensas la nueva ley?|¿Cómo opinas la nueva ley?',
-        'f|Estoy de {acuerdo} contigo.|',
+        'f|Estoy de {acuerdo} contigo.|(I agree)',
         'f|Tienes {razón}.|(you\'re right)',
-        'f|Lo que quiero {decir} es que necesitamos más tiempo.|',
-        'f|Estoy de acuerdo hasta cierto {punto}.|',
+        'f|Lo que quiero {decir} es que necesitamos más tiempo.|(What I mean)',
+        'f|Estoy de acuerdo hasta cierto {punto}.|(up to a point)',
         'f|¿Qué {opinas} del teletrabajo? (opinar, tú)|',
         't|I agree with you. (tú)|Estoy de acuerdo contigo.',
         't|I don\'t see it that way.|Yo no lo veo así.|No lo veo así.',
@@ -234,8 +234,8 @@ When you **deny** or **doubt**, the clause is no longer presented as fact → **
         't|Maybe I will change jobs. (a lo mejor)|A lo mejor cambio de trabajo.',
         't|It\'s possible that you\'re right. (tú)|Es posible que tengas razón.',
         't|They might not come. (puede que)|Puede que no vengan.',
-        'c|Puede que mañana hace sol.|Puede que mañana haga sol.',
-        'c|A lo mejor venga Pedro.|A lo mejor viene Pedro.'
+        'c|Puede que mañana hace sol.|Puede que mañana haga sol.|A lo mejor mañana hace sol.',
+        'c|A lo mejor venga Pedro.|A lo mejor viene Pedro.|Puede que venga Pedro.|Quizás venga Pedro.|Quizá venga Pedro.'
       ]
     }
   ],

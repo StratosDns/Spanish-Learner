@@ -136,7 +136,7 @@ Wherever the present subjunctive is triggered, but in the **past** or in **unrea
         'm|Imperfect subjunctive of "traer" (ellos):|*trajeran|traieran|trajieran',
         'm|Imperfect subjunctive of "pedir" (nosotros):|*pidiéramos|pediéramos|pidieramos',
         'm|"hablase" is…|*an alternative form of "hablara"|a conditional|a future form',
-        'c|Mi madre quería que yo estudie medicina.|Mi madre quería que yo estudiara medicina.|Mi madre quería que yo estudiase medicina.',
+        'c|Mi madre quería que yo estudie medicina.|Mi madre quería que yo estudiara medicina.|Mi madre quería que yo estudiase medicina.|Mi madre quiere que yo estudie medicina.',
         'c|Ojalá tenería más tiempo.|Ojalá tuviera más tiempo.|Ojalá tuviese más tiempo.'
       ]
     },
@@ -234,7 +234,7 @@ If the main verb is in a **past tense** or the **conditional**, the subjunctive 
         't|She asked me to call her.|Me pidió que la llamara.|Me pidió que la llamase.',
         't|It surprised me that you didn\'t come. (tú)|Me sorprendió que no vinieras.|Me sorprendió que no vinieses.',
         'c|Me trata como si soy un niño.|Me trata como si fuera un niño.|Me trata como si fuese un niño.',
-        'c|El profesor nos dijo que estudiemos más.|El profesor nos dijo que estudiáramos más.|El profesor nos dijo que estudiásemos más.'
+        'c|El profesor nos dijo que estudiemos más.|El profesor nos dijo que estudiáramos más.|El profesor nos dijo que estudiásemos más.|El profesor nos dice que estudiemos más.'
       ]
     }
   ],

@@ -153,7 +153,7 @@ Some connectors change meaning depending on the mood:
         'f|Como no {tenía} dinero, no fui al concierto. (tener: cause)|',
         'f|¡Como no {vengas}, me enfado! (venir, tú: threat)|',
         'f|Como {llegues} tarde otra vez, no te espero. (llegar, tú: threat)|',
-        'f|De {seguir} así, perderemos el contrato.|',
+        'f|De {seguir} así, perderemos el contrato.|(If we carry on like this)',
         'm|"Whenever I see her, she smiles."|*Siempre que la veo, sonríe.|Siempre que la vea, sonríe.',
         'm|"Provided you pay, you can stay."|*Siempre que pagues, puedes quedarte.|Siempre que pagas, puedes quedarte.',
         'm|"If you touch that, you\'ll be sorry!" (threat)|*¡Como toques eso, te vas a arrepentir!|¡Como tocas eso, te vas a arrepentir!|¡Como tocarás eso, te vas a arrepentir!',

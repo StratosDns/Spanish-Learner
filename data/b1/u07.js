@@ -171,7 +171,7 @@ These adverbs can take **both** moods. The **subjunctive** expresses **more doub
         't|Maybe I\'ll go. (a lo mejor)|A lo mejor voy.|A lo mejor iré.',
         't|It\'s unlikely that they will win.|Es difícil que ganen.|Es improbable que ganen.',
         't|The most likely thing is that it will rain.|Lo más probable es que llueva.',
-        'c|Puede que mañana hace frío.|Puede que mañana haga frío.',
+        'c|Puede que mañana hace frío.|Puede que mañana haga frío.|A lo mejor mañana hace frío.',
         'c|Es posible que tienes razón.|Es posible que tengas razón.'
       ]
     },
@@ -205,10 +205,10 @@ These adverbs can take **both** moods. The **subjunctive** expresses **more doub
         'm|"Some people think that…"|*Hay quien piensa que…|Hay que piensan que…|Hay quienes que piensa…',
         'm|"Who knows?"|*¿Quién sabe?|¿Qué sabe?|¿Quién sepa?',
         'm|Low probability:|*Me extrañaría que fuera verdad.|Seguro que es verdad.|Es verdad.',
-        'f|{Se} cree que las pirámides eran tumbas.|',
+        'f|{Se} cree que las pirámides eran tumbas.|(It is believed)',
         'f|Debe {de} ser muy antiguo.|',
-        'f|Según algunos {expertos}, era un calendario.|',
-        'f|No tengo ni {idea}.|',
+        'f|Según algunos {expertos}, era un calendario.|(experts)',
+        'f|No tengo ni {idea}.|(I\'ve no idea)',
         'f|Dudo que {sean} extraterrestres. (ser)|',
         't|It is believed that it was a temple.|Se cree que era un templo.',
         't|It must have been very difficult.|Debió de ser muy difícil.|Debe de haber sido muy difícil.|Tuvo que ser muy difícil.',

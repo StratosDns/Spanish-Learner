@@ -198,7 +198,7 @@ Take the **yo** form of the present, remove **-o**, and add the opposite vowel e
         't|I want you to listen to me. (tú)|Quiero que me escuches.',
         't|I hope so!|¡Ojalá!',
         't|Have fun! (tú)|¡Que te diviertas!|¡Que lo pases bien!',
-        'c|Quiero que tú vas al médico.|Quiero que vayas al médico.',
+        'c|Quiero que tú vas al médico.|Quiero que vayas al médico.|Quiero que tú vayas al médico.',
         'c|Espero que aprobar el examen.|Espero aprobar el examen.'
       ]
     },

@@ -159,7 +159,7 @@ It translates English **would** (*I would eat*) and **could / should** with *pod
         'f|{Deberías} dormir más.|(deber, tú)',
         'f|¿Por {qué} no haces más deporte?|',
         'f|Lo {mejor} es descansar.|(the best thing)',
-        'f|Yo en tu {lugar}, no comería eso.|',
+        'f|Yo en tu {lugar}, no comería eso.|(If I were you)',
         'f|Te {recomiendo} beber mucha agua.|(recomendar)',
         'f|Yo que tú, {tomaría} un ibuprofeno.|(tomar)',
         'f|Yo que tú, no {saldría} esta noche.|(salir)',

@@ -179,7 +179,7 @@ Same tense changes; use **si** for yes/no questions and the **question word** (w
         't|He told me to wait.|Me dijo que esperara.|Me dijo que esperase.',
         't|They asked us where we had been.|Nos preguntaron dónde habíamos estado.',
         'c|Me preguntó que si había comido.|Me preguntó si había comido.',
-        'c|El policía nos dijo que no aparcamos allí.|El policía nos dijo que no aparcáramos allí.|El policía nos dijo que no aparcásemos allí.'
+        'c|El policía nos dijo que no aparcamos allí.|El policía nos dijo que no aparcáramos allí.|El policía nos dijo que no aparcásemos allí.|El policía nos dice que no aparquemos allí.'
       ]
     },
     {

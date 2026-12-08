@@ -149,7 +149,7 @@ Same structure: *Me encanta el chocolate. Me encantan las fresas.*
         't|My sister loves chocolate.|A mi hermana le encanta el chocolate.',
         't|We don\'t like spicy food.|No nos gusta la comida picante.|A nosotros no nos gusta la comida picante.',
         'c|Yo gusto la paella.|Me gusta la paella.|A mí me gusta la paella.',
-        'c|A mis amigos le gusta el jamón.|A mis amigos les gusta el jamón.'
+        'c|A mis amigos le gusta el jamón.|A mis amigos les gusta el jamón.|A mi amigo le gusta el jamón.'
       ]
     },
     {
@@ -227,8 +227,8 @@ With normal verbs (not gustar-type), use the subject pronoun: **yo también / yo
         'f|Nosotros {queremos} el menú del día.|(querer)',
         'f|Mi hija {prefiere} la pasta.|(preferir)',
         'f|¿Qué van a {tomar}?|(to have)',
-        'f|De {primero}, una sopa. De {segundo}, pescado.|',
-        'f|De {postre}, un helado de chocolate.|',
+        'f|De {primero}, una sopa. De {segundo}, pescado.|(starter… main course…)',
+        'f|De {postre}, un helado de chocolate.|(for dessert)',
         'f|La {cuenta}, por favor.|(the bill)',
         'm|The waiter asks what you want to drink: ___|*¿Para beber?|¿De postre?|¿La cuenta?',
         'm|You want a recommendation: ___|*¿Qué me recomienda?|¿Qué hora es?|¿Cuánto cuesta?',

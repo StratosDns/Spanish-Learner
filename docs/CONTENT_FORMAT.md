@@ -81,3 +81,9 @@ Learners cannot be expected to know whether a name (Carmen, Yoko, Sean…) is a 
 depends on a person's gender (agreement, *lo/la*, *-o/-a*), say it in the hint or the question:
 `f|Carmen es {española}.|(español · Carmen is a woman)`, `(two women)`, `(a man and a woman)`.
 
+
+## Blanks must be answerable
+A fill-in blank needs a hint whenever the sentence alone does not decide the word. Grammar words the lesson is about
+(*hay/está*, *lo/la*, *por/para*, the verb named in the hint) need none. A content word (noun, adjective, verb,
+idiom) does: give its English meaning, e.g. `f|Hans es alemán y Greta es {alemana}.|(German · Greta is a woman)`,
+`f|El examen fue pan {comido}.|(a piece of cake)`. The 4th field (English translation) only appears after answering.

@@ -196,8 +196,8 @@ Put **no** before the verb. A yes/no question uses the same word order as a stat
         't|She is a student.|Es estudiante.|Ella es estudiante.',
         't|I am not a teacher. (male)|No soy profesor.|Yo no soy profesor.',
         'o|Ella es mi amiga Sara.|She is my friend Sara.',
-        'c|Yo es Miguel.|Yo soy Miguel.|Soy Miguel.',
-        'c|Tú es mi amigo.|Tú eres mi amigo.|Eres mi amigo.'
+        'c|Yo es Miguel.|Yo soy Miguel.|Soy Miguel.|Él es Miguel.',
+        'c|Tú es mi amigo.|Tú eres mi amigo.|Eres mi amigo.|Él es mi amigo.|Usted es mi amigo.'
       ]
     },
     {
@@ -285,7 +285,7 @@ Put **no** before the verb. A yes/no question uses the same word order as a stat
         'm|To an elderly neighbour: ¿Cómo ___ usted?|*está|estás|es',
         'm|—Gracias. —___|*De nada.|Por favor.|Perdón.',
         'm|You will see someone tomorrow. You say…|*Hasta mañana.|Hasta luego.|Buenas tardes.',
-        'f|—Hola, ¿qué {tal}? —Bien, gracias.|',
+        'f|—Hola, ¿qué {tal}? —Bien, gracias.|(How are you?)',
         'f|Muchas {gracias}.|(thank you very much)',
         'f|—¿Cómo {estás}? —Regular.|(informal)',
         't|Good morning, Mr. López.|Buenos días, señor López.',

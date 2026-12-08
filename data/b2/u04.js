@@ -122,8 +122,8 @@ If the subordinate action happened **before** the main one:
         't|My parents wanted me to study medicine.|Mis padres querían que estudiara medicina.|Mis padres querían que estudiase medicina.',
         't|He asked me to call him.|Me pidió que lo llamara.|Me pidió que le llamara.|Me pidió que lo llamase.',
         't|It was necessary for us to leave.|Era necesario que nos fuéramos.|Era necesario que saliéramos.|Era necesario que nos fuésemos.',
-        'c|El médico me dijo que descanse más.|El médico me dijo que descansara más.|El médico me dijo que descansase más.',
-        'c|Te llamé para que me ayudes.|Te llamé para que me ayudaras.|Te llamé para que me ayudases.'
+        'c|El médico me dijo que descanse más.|El médico me dijo que descansara más.|El médico me dijo que descansase más.|El médico me dice que descanse más.',
+        'c|Te llamé para que me ayudes.|Te llamé para que me ayudaras.|Te llamé para que me ayudases.|Te llamo para que me ayudes.'
       ]
     },
     {
@@ -191,13 +191,13 @@ When you comment **now** on something **in the past**:
 >> Hoy los padres dejan que sus hijos opinen más. | Today parents let their children express their opinions more.`,
       ex: [
         'f|Mis padres no me dejaban que {saliera/saliese} entre semana. (salir, yo)|',
-        'f|Mis padres no me dejaban {salir} entre semana.|',
+        'f|Mis padres no me dejaban {salir} entre semana.|(go out)',
         'f|Me obligaban {a} comer verdura.|',
         'f|Mi padre me exigía que {sacara/sacase} buenas notas. (sacar)|',
         'f|Me daba rabia que mi hermano {tuviera/tuviese} más libertad. (tener)|',
         'f|Me encantaba que mi abuela me {contara/contase} cuentos. (contar)|',
         'f|Era impensable que una mujer {fuera/fuese} presidenta. (ser)|',
-        'f|En mi colegio estaba prohibido {llevar} pantalones cortos.|',
+        'f|En mi colegio estaba prohibido {llevar} pantalones cortos.|(wear)',
         'm|"They didn\'t let me go out."|*No me dejaban salir.|No me dejaban que salgo.|No me dejaban a salir.',
         'm|"They forced me to study."|*Me obligaban a estudiar.|Me obligaban que estudio.|Me obligaban estudiar.',
         'm|"It seemed unfair to me that they punished me."|*Me parecía injusto que me castigaran.|Me parecía injusto que me castigan.|Me parecía injusto que me castiguen ayer.',

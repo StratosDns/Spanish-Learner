@@ -125,7 +125,7 @@ The pronoun can go **before** the conjugated verb or **attached** to the infinit
         't|We go to bed at eleven.|Nos acostamos a las once.',
         'o|Me lavo los dientes después de desayunar.|I brush my teeth after having breakfast.',
         'c|Yo se levanto temprano.|Yo me levanto temprano.|Me levanto temprano.',
-        'c|Mis padres nos acuestan a las doce.|Mis padres se acuestan a las doce.'
+        'c|Mis padres nos acostamos a las doce.|Mis padres se acuestan a las doce.|Mis padres y yo nos acostamos a las doce.|Nosotros nos acostamos a las doce.|Nos acostamos a las doce.'
       ]
     },
     {
@@ -212,15 +212,15 @@ In some verbs the **vowel of the stem** changes when it is stressed. The endings
         'm|After having lunch, I sleep: ___ comer, duermo.|*Después de|Después|Antes de',
         'm|Before going out: Antes de ___|*salir|saliendo|salgo',
         'f|Voy al cine una {vez} al mes.|(once a month)',
-        'f|Me lavo los dientes tres {veces} al día.|',
+        'f|Me lavo los dientes tres {veces} al día.|(three times a day)',
         'f|{Primero} me levanto, {después} me ducho.|(first… then…)',
-        'f|No me acuesto tarde {nunca}.|',
+        'f|No me acuesto tarde {nunca}.|(never)',
         't|I never watch TV.|Nunca veo la tele.|No veo la tele nunca.|Nunca miro la televisión.|Nunca veo la televisión.',
         't|Sometimes I cook.|A veces cocino.|Cocino a veces.',
         't|I go to the gym twice a week.|Voy al gimnasio dos veces a la semana.',
         't|After dinner, I read.|Después de cenar, leo.|Después de cenar leo.',
         'o|Normalmente me acuesto a las once y media.|I usually go to bed at half past eleven.',
-        'c|Antes de ducharse, me afeito.|Antes de ducharme, me afeito.'
+        'c|Antes de ducharse, me afeito.|Antes de ducharme, me afeito.|Antes de ducharse, se afeita.'
       ]
     }
   ],

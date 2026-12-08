@@ -254,7 +254,7 @@ Like *pedir*: *repetir, servir, seguir, vestirse, divertirse (se divirtió), pre
         'f|Me {encantaron} las playas.|(encantar)',
         'f|No nos {gustaron} nada los restaurantes.|(gustar)',
         'f|Tengo una {reserva} a nombre de García.|(booking)',
-        'f|¿El desayuno está {incluido}?|',
+        'f|¿El desayuno está {incluido}?|(included)',
         'm|"I had a terrible time."|*Lo pasé fatal.|Lo pasé bien.|Fue precioso.',
         'm|"It was worth it."|*Mereció la pena.|Fue la pena.|Pasó la pena.',
         'm|Polite request at reception:|*Quería una habitación doble.|Quiero que una habitación doble.|Dame habitación.',
@@ -263,7 +263,7 @@ Like *pedir*: *repetir, servir, seguir, vestirse, divertirse (se divirtió), pre
         't|I loved the food.|Me encantó la comida.',
         't|The air conditioning doesn\'t work.|El aire acondicionado no funciona.',
         't|Do you have rooms available for tonight? (plural formal)|¿Tienen habitaciones libres para esta noche?|¿Tienen habitaciones para esta noche?',
-        'c|Me gustaron mucho la ciudad.|Me gustó mucho la ciudad.'
+        'c|Me gustaron mucho la ciudad.|Me gustó mucho la ciudad.|Me gustaron mucho las ciudades.'
       ]
     }
   ],

@@ -184,7 +184,7 @@ Expressions that present something as **true, evident or certain** take the **in
         't|It\'s better that you call her. (tú)|Es mejor que la llames.|Es mejor que le llames.',
         't|It\'s clear that he is right.|Está claro que tiene razón.|Es evidente que tiene razón.',
         'c|Es importante que todos reciclamos.|Es importante que todos reciclemos.',
-        'c|Es verdad que tengas razón.|Es verdad que tienes razón.'
+        'c|Es verdad que tengas razón.|Es verdad que tienes razón.|No es verdad que tengas razón.'
       ]
     },
     {

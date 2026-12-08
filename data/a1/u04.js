@@ -132,7 +132,7 @@ Possessives go **before** the noun. They agree with the **thing owned** (singula
         't|My brothers are tall.|Mis hermanos son altos.',
         't|Our mother is Spanish.|Nuestra madre es española.',
         't|It\'s María\'s cat.|Es el gato de María.',
-        'c|Mi primos son de Lima.|Mis primos son de Lima.',
+        'c|Mi primos son de Lima.|Mis primos son de Lima.|Mi primo es de Lima.',
         'c|Nuestro casa es grande.|Nuestra casa es grande.'
       ]
     },
@@ -227,7 +227,7 @@ Possessives go **before** the noun. They agree with the **thing owned** (singula
         't|My grandfather wears glasses.|Mi abuelo lleva gafas.',
         't|My cousins (f.) are very funny.|Mis primas son muy divertidas.',
         'o|Mi padre tiene el pelo corto y lleva barba.|My father has short hair and has a beard.',
-        'c|Mi madre es simpático.|Mi madre es simpática.',
+        'c|Mi madre es simpático.|Mi madre es simpática.|Mi padre es simpático.',
         'c|Mi hermano es el pelo largo.|Mi hermano tiene el pelo largo.'
       ]
     }

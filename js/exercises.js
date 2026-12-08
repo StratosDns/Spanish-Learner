@@ -67,7 +67,7 @@
         focus: () => inp.focus(),
         check: () => {
           const loose = it.type === 'tr' && it.dir !== 'es-en';
-          const r = SP.compare(inp.value, it.answers, loose); inp.disabled = true;
+          const r = it.correct ? SP.compareCorrection(inp.value, it) : SP.compare(inp.value, it.answers, loose); inp.disabled = true;
           const alt = loose && r !== 'no' && SP.compare(inp.value, it.answers, false) === 'no';
           inp.classList.add(r === 'no' ? 'bad' : r === 'accent' ? 'meh' : 'good');
           return { ok: r !== 'no', accent: r === 'accent', alt, answer: it.answers[0], say: it.dir === 'es-en' ? null : (alt ? null : it.answers[0]), override: r === 'no' };

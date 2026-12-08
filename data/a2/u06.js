@@ -131,7 +131,7 @@ Use **yo** and **tú** (subject pronouns), not ~~mí / ti~~:
         't|The bus is slower than the train.|El autobús es más lento que el tren.|El autobús es menos rápido que el tren.',
         'o|Valencia es menos cara que Barcelona.|Valencia is less expensive than Barcelona.',
         'c|Mi casa es más grande de tu casa.|Mi casa es más grande que tu casa.',
-        'c|Ella es tan inteligente que su hermano.|Ella es tan inteligente como su hermano.'
+        'c|Ella es tan inteligente que su hermano.|Ella es tan inteligente como su hermano.|Ella es más inteligente que su hermano.|Ella es menos inteligente que su hermano.'
       ]
     },
     {

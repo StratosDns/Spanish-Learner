@@ -228,7 +228,7 @@ You have used both verbs all through A1. Here is the summary.
         'f|A mis hijos {les} duelen los oídos.|',
         'f|Tengo {fiebre}: treinta y nueve grados.|(temperature)',
         'f|Estoy {resfriado}: tengo tos.|(I have a cold, m.)',
-        'f|—¿Qué te {pasa}? —Me encuentro mal.|',
+        'f|—¿Qué te {pasa}? —Me encuentro mal.|(What\'s wrong?)',
         'm|"My back hurts."|*Me duele la espalda.|Me duele mi espalda.|Mi espalda me duelen.',
         'm|"My feet hurt."|*Me duelen los pies.|Me duele los pies.|Tengo dolor los pies.',
         'm|"I have a cough."|*Tengo tos.|Estoy tos.|Soy tos.',

@@ -211,13 +211,13 @@ Formal Spanish (reports, academic writing, institutional texts) avoids personal 
 >> Cabe destacar que el estudio se llevó a cabo durante tres años. | It should be noted that the study was carried out over three years.
 >> Tras la finalización de las obras, el edificio dispondrá de cien plazas de aparcamiento. | After the completion of the works, the building will have a hundred parking spaces.`,
       ex: [
-        'f|{Cabe} destacar que el proyecto fue financiado por la UE.|',
+        'f|{Cabe} destacar que el proyecto fue financiado por la UE.|(It is worth pointing out)',
         'f|Se {estima} que la obra costará diez millones.|(it is estimated)',
         'f|Resulta necesario que todos los empleados {asistan} a la reunión. (asistir)|',
         'f|Tras la {aprobación} de la ley, los precios bajaron. (aprobar → noun)|',
         'f|Debido al {aumento} de la demanda, se contrataron más trabajadores. (aumentar → noun)|',
         'f|El hotel {dispone} de piscina y gimnasio.|(formal: tiene)',
-        'f|El estudio se llevó a {cabo} en 2023.|',
+        'f|El estudio se llevó a {cabo} en 2023.|(was carried out)',
         'f|{Asimismo}, se recomienda reservar con antelación.|(formal: también)',
         'm|Formal equivalent of "hacer una encuesta":|*realizar una encuesta|hacer de una encuesta|tener una encuesta',
         'm|Formal equivalent of "pedir una beca":|*solicitar una beca|rogar una beca|exigir de una beca',

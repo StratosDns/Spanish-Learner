@@ -174,7 +174,7 @@ Now you can tell a story with four past tenses, each with its own role:
         'f|De repente {vi} que había {dejado} la puerta abierta. (ver, dejar)|',
         'f|Cuando por fin {llegamos}, el restaurante ya {había} cerrado. (llegar, haber)|',
         'f|Estaba {durmiendo} cuando me {llamó} mi jefe. (dormir, llamar)|',
-        'f|Antes de {salir}, apagué todas las luces.|',
+        'f|Antes de {salir}, apagué todas las luces.|(before leaving)',
         't|When I arrived home, I realised I had lost my keys.|Cuando llegué a casa, me di cuenta de que había perdido las llaves.',
         't|As soon as I sat down, the phone rang.|Nada más sentarme, sonó el teléfono.|En cuanto me senté, sonó el teléfono.',
         'c|Cuando llegué al aeropuerto, el avión ya salió.|Cuando llegué al aeropuerto, el avión ya había salido.'
@@ -217,9 +217,9 @@ Now you can tell a story with four past tenses, each with its own role:
         'm|"The funniest thing was that…"|*Lo más gracioso fue que…|El más gracioso fue que…|Lo más gracioso era de que…',
         'f|{Resulta} que el hombre era mi vecino.|(It turns out)',
         'f|Lo {peor} fue que no tenía batería.|(the worst thing)',
-        'f|¿{Sabes} lo que me pasó ayer?|',
+        'f|¿{Sabes} lo que me pasó ayer?|(Do you know…?)',
         'f|Al final todo {salió} bien. (salir)|',
-        'f|Desde {entonces}, siempre llevo paraguas.|',
+        'f|Desde {entonces}, siempre llevo paraguas.|(since then)',
         't|You won\'t believe what happened to me! (tú)|¡No te vas a creer lo que me pasó!',
         't|What a coincidence!|¡Qué casualidad!',
         't|In the end everything turned out fine.|Al final todo salió bien.'

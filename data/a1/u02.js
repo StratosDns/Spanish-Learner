@@ -202,11 +202,13 @@ Adjectives in Spanish **agree** with the person they describe: masculine or femi
 
 ## Languages
 The name of the language is usually the **masculine singular** nationality: *el español, el inglés, el francés, el alemán, el italiano, el chino, el japonés*.
+
+> Careful: many countries speak a language named after **another** country. The nationality is not the language: a Brazilian (*brasileño*) speaks **portugués**, a Mexican (*mexicano*) or an Argentinian (*argentino*) speaks **español**, an American (*estadounidense*) speaks **inglés**.
 >> Hablo inglés y un poco de español. | I speak English and a little Spanish.
 >> ¿Hablas francés? | Do you speak French?`,
       ex: [
         'f|Carmen es {española}.|(español · Carmen is a woman)',
-        'f|Hans es alemán y Greta es {alemana}.|(Hans is a man, Greta is a woman)',
+        'f|Hans es alemán y Greta es {alemana}.|(German · Hans is a man, Greta is a woman)',
         'f|Sophie es {francesa}.|(francés · Sophie is a woman)',
         'f|Yoko y Kaori son {japonesas}.|(japonés · two women)',
         'f|Liam y Sean son {irlandeses}.|(irlandés · two men)',
@@ -217,12 +219,12 @@ The name of the language is usually the **masculine singular** nationality: *el 
         'm|Paul (a man) is from England. Paul es…|*inglés|inglesa|ingles',
         'm|Anna (a woman) is from England. Anna es…|*inglesa|inglésa|inglés',
         'm|My friends (all women) are Spanish: Mis amigas son…|*españolas|españoles|española',
-        'm|The language spoken in Brazil is…|*el portugués|el brasileño|el brasil',
+        'm|In Brazil people speak…|*portugués|español|italiano',
         'm|Which nationality has the same form for men and women?|*estadounidense|americano|mexicano',
         't|She is German.|Es alemana.|Ella es alemana.',
         't|They are Mexican. (mixed group)|Son mexicanos.|Ellos son mexicanos.',
         't|I speak English and a little Spanish.|Hablo inglés y un poco de español.|Yo hablo inglés y un poco de español.',
-        'c|Ella es inglés.|Ella es inglesa.|Es inglesa.',
+        'c|Ella es inglés.|Ella es inglesa.|Es inglesa.|Él es inglés.|Es inglés.',
         'c|Ellos son francéses.|Ellos son franceses.|Son franceses.'
       ]
     },

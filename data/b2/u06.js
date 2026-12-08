@@ -119,7 +119,7 @@ The speaker presents the information as **true and relevant**:
         't|Although it was late, we went out.|Aunque era tarde, salimos.|Aunque era tarde, fuimos.',
         't|Even if you don\'t like it, you have to eat it. (tú)|Aunque no te guste, tienes que comértelo.|Aunque no te guste, te lo tienes que comer.|Aunque no te guste, tienes que comerlo.',
         't|Even if I had time, I wouldn\'t go.|Aunque tuviera tiempo, no iría.|Aunque tuviese tiempo, no iría.',
-        'c|Aunque llovería mañana, iremos a la playa.|Aunque llueva mañana, iremos a la playa.',
+        'c|Aunque llovería mañana, iremos a la playa.|Aunque llueva mañana, iremos a la playa.|Aunque lloviera mañana, iríamos a la playa.|Aunque lloviese mañana, iríamos a la playa.',
         'c|Aunque tendría dinero, no lo compraría.|Aunque tuviera dinero, no lo compraría.|Aunque tuviese dinero, no lo compraría.'
       ]
     },

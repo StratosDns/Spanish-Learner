@@ -102,14 +102,14 @@ Many idioms are **informal**. Avoid them in formal letters. Some are fine in any
       ex: [
         'f|Me has {tomado} el pelo: ¡no es verdad! (tomar)|',
         'f|Lo siento, he {metido} la pata: le conté tu secreto. (meter)|',
-        'f|El examen fue pan {comido}.|',
-        'f|Este bolso me ha costado un ojo de la {cara}.|',
+        'f|El examen fue pan {comido}.|(a piece of cake)',
+        'f|Este bolso me ha costado un ojo de la {cara}.|(an arm and a leg)',
         'f|¿Me {echas} una mano con las maletas? (echar, tú)|',
         'f|Anoche no {pegué} ojo. (pegar, yo)|',
-        'f|Mi jefe no tiene pelos en la {lengua}.|',
-        'f|Estoy hasta las {narices} de este ruido.|',
-        'f|No me importa un {pimiento} lo que digan.|',
-        'f|Antes de decidir, voy a consultarlo con la {almohada}.|',
+        'f|Mi jefe no tiene pelos en la {lengua}.|(doesn\'t mince his words)',
+        'f|Estoy hasta las {narices} de este ruido.|(I\'m fed up with)',
+        'f|No me importa un {pimiento} lo que digan.|(I couldn\'t care less)',
+        'f|Antes de decidir, voy a consultarlo con la {almohada}.|(sleep on it)',
         'm|"Está en las nubes" means…|*he\'s daydreaming|he\'s on a plane|he\'s very happy',
         'm|"Habla por los codos" means…|*he talks a lot|he speaks with his hands|he speaks badly',
         'm|"Le dio calabazas" means…|*she turned him down|she gave him a present|she cooked for him',
@@ -230,13 +230,13 @@ Translating word by word often produces unnatural Spanish. Learn these combinati
         'f|Por muy cansado que {esté}, siempre me ayuda. (estar)|',
         'f|No creo que lo {hiciera/hiciese} a propósito ayer. (hacer)|',
         'f|Llegó tarde, lo {cual} molestó a todos.|',
-        'f|No sabes lo {difícil} que fue.|',
+        'f|No sabes lo {difícil} que fue.|(how difficult)',
         'f|Me he quedado de {piedra} con la noticia.|(stunned)',
         't|If I had known, I would have come.|Si lo hubiera sabido, habría venido.|Si lo hubiese sabido, habría venido.|Si lo hubiera sabido, hubiera venido.',
         't|She told me to wait.|Me dijo que esperara.|Me dijo que esperase.',
         't|Whatever happens, I\'ll help you. (tú)|Pase lo que pase, te ayudaré.|Pase lo que pase, te voy a ayudar.',
         'c|Si sería rico, compraría una isla.|Si fuera rico, compraría una isla.|Si fuese rico, compraría una isla.',
-        'c|Me alegró que vienes a mi fiesta.|Me alegró que vinieras a mi fiesta.|Me alegró que vinieses a mi fiesta.'
+        'c|Me alegró que vienes a mi fiesta.|Me alegró que vinieras a mi fiesta.|Me alegró que vinieses a mi fiesta.|Me alegra que vengas a mi fiesta.'
       ]
     }
   ],

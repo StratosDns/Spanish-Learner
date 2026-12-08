@@ -199,12 +199,12 @@ English uses "become / get / go / turn" for many changes. Spanish chooses the ve
 *aumentar / crecer / subir* (increase), *disminuir / bajar / descender* (decrease), *mejorar* (improve), *empeorar* (get worse), *envejecer* (age), *madurar* (mature), *rejuvenecer* (get younger).
 >> El paro ha disminuido, pero los precios siguen subiendo. | Unemployment has fallen, but prices keep rising.`,
       ex: [
-        'f|Cada {vez} hay más turistas en la ciudad.|',
+        'f|Cada {vez} hay más turistas en la ciudad.|(more and more)',
         'f|Mi abuelo ve cada vez {peor}.|(worse)',
         'f|Poco a poco {voy} entendiendo la gramática. (ir, yo)|',
         'f|La situación se fue {complicando}. (complicar)|',
         'f|La población {sigue} creciendo. (seguir)|',
-        'f|A {medida} que pasan los años, soy más paciente.|',
+        'f|A {medida} que pasan los años, soy más paciente.|(as the years go by)',
         'f|A medida que {avances}, será más fácil. (avanzar, tú: future)|',
         'f|Los precios han {subido} mucho este año. (subir)|',
         'm|"More and more people work from home."|*Cada vez más gente trabaja desde casa.|Más y más gente trabaja desde casa cada.|Cada vez gente más trabaja desde casa.',

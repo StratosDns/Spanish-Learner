@@ -140,7 +140,7 @@ leer → **leyó, leyeron**; creer → **creyó**; oír → **oyó, oyeron**; co
         't|We lived in Madrid for two years.|Vivimos en Madrid durante dos años.|Vivimos dos años en Madrid.|Vivimos en Madrid dos años.',
         't|Did you call your mother yesterday? (informal)|¿Llamaste a tu madre ayer?|¿Ayer llamaste a tu madre?',
         'c|Ayer yo hablo con mi jefe.|Ayer yo hablé con mi jefe.|Ayer hablé con mi jefe.',
-        'c|Ella nació en 1990 y crecí en Bogotá.|Ella nació en 1990 y creció en Bogotá.'
+        'c|Ella nació en 1990 y crecí en Bogotá.|Ella nació en 1990 y creció en Bogotá.|Yo nací en 1990 y crecí en Bogotá.'
       ]
     },
     {

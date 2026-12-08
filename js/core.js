@@ -173,6 +173,19 @@
     return 'no';
   };
 
+  /* correction exercises: never accept the original mistake; when the mistake is only a capital
+     letter or an accent, that difference has to be typed */
+  SP.compareCorrection = (given, it) => {
+    let r = SP.compare(given, it.answers, true);
+    const w = it.wrong; if (!w || r === 'no') return r;
+    const caseKey = (x) => String(x).replace(/[¿¡?!.,;:"«»()…]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (it.answers.some((a) => SP.norm(a, true) === SP.norm(w, true))) // capitalisation mistake
+      return it.answers.some((a) => caseKey(a) === caseKey(given)) ? 'ok' : 'no';
+    if (SP.norm(given, true) === SP.norm(w, true)) return 'no';
+    if (r === 'accent' && it.answers.some((a) => SP.norm(a, false) === SP.norm(w, false))) return 'no'; // accent mistake
+    return r;
+  };
+
   /* ---------- word-order exercises: words and ¿ ? ¡ ! as separate tokens ---------- */
   SP.PUNCT_TOKENS = ['¿', '?', '¡', '!'];
   SP.orderTokens = (sentence) => {
@@ -262,8 +275,23 @@
     return phr.map(([p, c]) => [new RegExp('(^| )' + esc(p) + '(?= |$)', 'g'), c]);
   }
   /* canonical form of an answer, used only to decide equivalence */
+  /* a subject pronoun is optional only when the verb after it agrees with it: "nosotros es" ≠ "es" */
+  const PERSON_OF = { 'yo': [0], 'tú': [1], 'él': [2], 'ella': [2], 'usted': [2], 'nosotros': [3], 'nosotras': [3], 'vosotros': [4], 'vosotras': [4], 'ellos': [5], 'ellas': [5], 'ustedes': [5] };
+  const CLITIC_SET = new Set(['no', 'me', 'te', 'se', 'nos', 'os', 'lo', 'la', 'le', 'los', 'las', 'les']);
+  function markDisagreeing(s, keep) {
+    const acc = SP.norm(s, true).split(' '), out = SP.norm(s, keep).split(' ');
+    const idx = SP.morph && SP.morph.buildIndex ? SP.morph.buildIndex() : null;
+    if (!idx || acc.length !== out.length) return out.join(' ');
+    acc.forEach((w, i) => {
+      const per = PERSON_OF[w]; if (!per) return;
+      let j = i + 1; while (j < acc.length && CLITIC_SET.has(acc[j])) j++;
+      const forms = (idx[acc[j]] || []).filter((e) => e.type === 'verb' && e.p != null);
+      if (forms.length && !forms.some((e) => per.includes(e.p))) out[i] += '#';
+    });
+    return out.join(' ');
+  }
   SP.canon = function (s, keep) {
-    let t = SP.norm(s, keep);
+    let t = markDisagreeing(s, keep);
     const pf = / ?\bpor favor\b/.test(t); t = t.replace(/(^| )por favor(?= |$)/g, ' ').replace(/\s+/g, ' ').trim();
     // clitic position: "me puedes ayudar" = "puedes ayudarme", "lo estoy haciendo" = "estoy haciéndolo"
     const cre = new RegExp('(^| )(' + CLITIC + '(?: ' + CLITIC + ')?) (\\S+)( a| que| de)? (\\S+?(?:ar|er|ir|ír|ando|iendo|yendo))(?= |$)');
@@ -355,7 +383,7 @@
     if (t === 't') return { type: 'tr', q: p[1].trim(), answers: p.slice(2).map((x) => x.trim()) }; // EN -> ES
     if (t === 'o') return { type: 'order', es: p[1].trim(), en: (p[2] || '').trim() };
     if (t === 'tf') return { type: 'mc', q: p[1].trim(), options: ['Verdadero', 'Falso'], answer: /^\s*[tv]/i.test(p[2]) ? 'Verdadero' : 'Falso', fixed: true };
-    if (t === 'c') return { type: 'tr', q: 'Correct the mistake: «' + p[1].trim() + '»', answers: p.slice(2).map((x) => x.trim()), correct: true };
+    if (t === 'c') return { type: 'tr', q: 'Correct the mistake: «' + p[1].trim() + '»', answers: p.slice(2).map((x) => x.trim()), correct: true, wrong: p[1].replace(/^\([^)]*\)\s*|\s*\([^)]*\)\s*$/g, '').trim() };
     return { type: 'mc', q: s, options: ['?'], answer: '?' };
   };
 

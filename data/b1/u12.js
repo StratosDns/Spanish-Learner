@@ -128,7 +128,7 @@ When there is a **noun** (thing) that receives the action, the verb **agrees** w
         't|Waiters needed.|Se necesitan camareros.',
         't|They say it is going to rain.|Dicen que va a llover.|Se dice que va a llover.',
         'c|Se vende coches de segunda mano.|Se venden coches de segunda mano.',
-        'c|La gente son muy amables aquí.|La gente es muy amable aquí.'
+        'c|La gente son muy amables aquí.|La gente es muy amable aquí.|Las personas son muy amables aquí.'
       ]
     },
     {
@@ -248,7 +248,7 @@ When there is a **noun** (thing) that receives the action, the verb **agrees** w
         't|I don\'t think it\'s a good idea.|No creo que sea una buena idea.',
         't|When I finish, I\'ll call you. (tú)|Cuando termine, te llamo.|Cuando termine, te llamaré.',
         'c|Mi madre quiere que estudio medicina.|Mi madre quiere que estudie medicina.',
-        'c|Es verdad que el examen sea difícil.|Es verdad que el examen es difícil.'
+        'c|Es verdad que el examen sea difícil.|Es verdad que el examen es difícil.|No es verdad que el examen sea difícil.'
       ]
     }
   ],
