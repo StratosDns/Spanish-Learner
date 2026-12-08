@@ -471,6 +471,7 @@
         <label>Appearance <select id="s-theme"><option value="system">Same as my device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
         <label class="chk"><input type="checkbox" id="s-strict" ${s.strictAccents ? 'checked' : ''}> Strict accents (an answer with a missing accent counts as wrong)</label>
         <label class="chk"><input type="checkbox" id="s-hints" ${s.accentHints !== false ? 'checked' : ''}> Accent suggestions while typing (after a, e, i, o, u, n, ? and !, a small bar offers á, ñ, ¿… : click it or press Tab)</label>
+        <label class="chk"><input type="checkbox" id="s-spell" ${s.spellHints !== false ? 'checked' : ''}> Spelling suggestions while typing (after each word, a misspelt word like <i>amarilo</i> gets a bar with <i>amarillo</i>: click it or press Tab). Never shown in unit tests and exams.</label>
         <label class="chk"><input type="checkbox" id="s-free" ${s.freeNav ? 'checked' : ''}> Free navigation (unlock all units and levels)</label>
         <label>Daily goal (minutes) <input type="number" id="s-goal" min="10" max="300" value="${s.dailyGoal}"></label>
       </div>
@@ -483,7 +484,7 @@
     SP.installUI(SP.$('#s-install'), SP.$('#s-ios')); SP.$('#s-inst-note').textContent = (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'You are using the installed app.' : 'No install button? Use your browser menu: “Install app” or “Add to Home screen”.';
     SP.$('#s-theme').value = window.CaminoTheme ? CaminoTheme.get() : 'system';
     SP.$('#s-dia').value = s.dialect; SP.$('#s-voice').value = s.voice;
-    const upd = () => { s.dialect = SP.$('#s-dia').value; s.voice = SP.$('#s-voice').value; s.rate = +SP.$('#s-rate').value; s.strictAccents = SP.$('#s-strict').checked; s.accentHints = SP.$('#s-hints').checked; if (window.CaminoTheme) CaminoTheme.set(SP.$('#s-theme').value); s.freeNav = SP.$('#s-free').checked; s.dailyGoal = +SP.$('#s-goal').value || 60; SP.$('#s-rv').textContent = s.rate; SP.save(); };
+    const upd = () => { s.dialect = SP.$('#s-dia').value; s.voice = SP.$('#s-voice').value; s.rate = +SP.$('#s-rate').value; s.strictAccents = SP.$('#s-strict').checked; s.accentHints = SP.$('#s-hints').checked; s.spellHints = SP.$('#s-spell').checked; if (window.CaminoTheme) CaminoTheme.set(SP.$('#s-theme').value); s.freeNav = SP.$('#s-free').checked; s.dailyGoal = +SP.$('#s-goal').value || 60; SP.$('#s-rv').textContent = s.rate; SP.save(); };
     main().querySelectorAll('select,input').forEach((el) => (el.onchange = upd)); SP.$('#s-rate').oninput = upd;
     SP.$('#s-test').onclick = () => SP.speak('Hola, me llamo Lucía. ¿Qué tal estás? Vamos a aprender español juntos.');
     SP.$('#s-exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(SP.state)], { type: 'application/json' })); a.download = 'camino-b2-progress-' + SP.today() + '.json'; a.click(); };

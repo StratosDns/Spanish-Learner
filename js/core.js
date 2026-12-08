@@ -46,7 +46,6 @@
   function hintsOn(el) {
     if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || el.disabled || el.readOnly) return false;
     if (el.tagName === 'INPUT' && !/^(text|search)$/.test(el.type)) return false;
-    if (SP.state && SP.state.settings && SP.state.settings.accentHints === false) return false;
     for (let p = el.parentNode, i = 0; p && i < 4; p = p.parentNode, i++) if (Array.from(p.children || []).some((c) => c.classList && c.classList.contains('accents'))) return true;
     return false;
   }
@@ -68,8 +67,15 @@
   function hideHints() { if (pop) pop.style.display = 'none'; cur = null; }
   function applyHint(o) {
     if (!cur || !o) return; const { el, pos, ch } = cur, v = el.value;
-    if (v[pos] !== ch) return hideHints();
     let nv, caret;
+    if (o.word != null) { // spelling: replace the word, keep the caret where it was relative to the text after it
+      if (v.slice(o.start, o.end) !== o.orig) return hideHints();
+      const after = el.selectionStart >= o.end ? el.selectionStart - o.end : 0;
+      nv = v.slice(0, o.start) + o.word + v.slice(o.end); caret = o.start + o.word.length + after;
+      hideHints(); el.value = nv; el.focus(); el.selectionStart = el.selectionEnd = caret;
+      el.dispatchEvent(new Event('input', { bubbles: true })); return;
+    }
+    if (v[pos] !== ch) return hideHints();
     if (o.at != null) { nv = v.slice(0, o.at) + OPEN[ch] + v.slice(o.at); caret = pos + 2; }
     else { nv = v.slice(0, pos) + o.rep + v.slice(pos + 1); caret = pos + 1; }
     hideHints(); el.value = nv; el.focus(); el.selectionStart = el.selectionEnd = caret;
@@ -97,7 +103,7 @@
       pop.addEventListener('mousedown', (e) => e.preventDefault());
       pop.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && cur) applyHint(cur.opts[+b.dataset.i]); });
     }
-    pop.innerHTML = cur.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (cur.active && i === cur.sel ? 'on' : '') + '">' + SP.esc(o.k) + (i === 0 ? '<kbd>Tab</kbd>' : '') + '</button>').join('');
+    pop.innerHTML = (cur.label ? '<span class="hp-lab"><s>' + SP.esc(cur.label) + '</s> →</span>' : '') + cur.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (cur.active && i === cur.sel ? 'on' : '') + '">' + SP.esc(o.k) + (i === 0 ? '<kbd>Tab</kbd>' : '') + '</button>').join('');
     pop.style.display = 'flex';
     const c = caretXY(cur.el, cur.pos), h = pop.offsetHeight, w = pop.offsetWidth;
     let top = c.y + c.lh + 4; if (top + h > innerHeight - 4) top = c.y - h - 4;
@@ -106,14 +112,44 @@
   document.addEventListener('input', (e) => {
     const el = e.target;
     if (!e.inputType || e.isComposing) return; // our own synthetic events
+    clearTimeout(idleT);
     if (e.inputType !== 'insertText' || !e.data || !hintsOn(el)) return hideHints();
     const ch = e.data[e.data.length - 1], lower = ch.toLowerCase();
-    if (!HINTS[lower]) return hideHints();
     const pos = el.selectionStart - 1; if (el.value[pos] !== ch) return hideHints();
-    const opts = OPEN[ch] ? openOptions(el.value, pos, ch) : HINTS[lower].map((x) => ({ k: ch !== lower ? x.toUpperCase() : x, rep: ch !== lower ? x.toUpperCase() : x }));
-    if (!opts) return hideHints();
-    cur = { el, pos, ch, opts, sel: 0, active: false }; drawHints();
+    // a word just ended: is it spelt right?
+    const sp = /[\s,.;:?!)»”"…]/.test(ch) ? spellOptions(el, pos) : null;
+    if (/[a-záéíóúüñ]/i.test(ch)) idleT = setTimeout(() => idleCheck(el), 1200);
+    if (!HINTS[lower] && !sp) return hideHints();
+    let opts = HINTS[lower] && !(SP.state && SP.state.settings && SP.state.settings.accentHints === false) ? (OPEN[ch] ? openOptions(el.value, pos, ch) : HINTS[lower].map((x) => ({ k: ch !== lower ? x.toUpperCase() : x, rep: ch !== lower ? x.toUpperCase() : x }))) : null;
+    if (sp) opts = sp.opts.concat(opts || []);
+    if (!opts || !opts.length) return hideHints();
+    cur = { el, pos, ch, opts, sel: 0, active: false, label: sp ? sp.label : '' }; drawHints();
   }, true);
+  /* ---------- spelling suggestions (js/spell.js): "amarilo" → amarillo, "el paragua" → el paraguas ---------- */
+  let idleT = null;
+  function spellOn(el) {
+    if (!SP.spell || (SP.state && SP.state.settings && SP.state.settings.spellHints === false)) return false;
+    return !el.closest('#t-run, #x-run, #pl-r, .no-spell'); // never in unit tests, level exams or the placement test
+  }
+  function spellOptions(el, end) { // suggestions for the word that ends at `end`
+    if (!spellOn(el)) return null;
+    const v = el.value; let start = end; while (start > 0 && /[a-záéíóúüñ]/i.test(v[start - 1])) start--;
+    const word = v.slice(start, end); if (word.length < 3) return null;
+    if (/[a-z0-9áéíóúüñ@_\/-]/i.test(v[start - 1] || '')) return null; // part of a number, address, etc.
+    const first = start === sentenceStart(v, start);
+    if (!first && word[0] !== word[0].toLowerCase()) return null; // a name
+    const list = SP.spell.suggest(word); if (!list.length) return null;
+    return { label: word, opts: list.map((w) => ({ k: w, word: w, start, end, orig: word })) };
+  }
+  function idleCheck(el) { // the last word of an answer is often never followed by a space
+    if ((cur && (cur.el !== el || cur.label)) || document.activeElement !== el || el.selectionStart !== el.selectionEnd) return;
+    const v = el.value, pos = el.selectionStart;
+    if (/[a-záéíóúüñ]/i.test(v[pos] || '')) return; // caret is inside a word
+    const sp = spellOptions(el, pos); if (!sp) return;
+    if (SP.spell.isPrefix(sp.label)) return; // probably still typing ("paragua" → paraguas is offered after a space)
+    const acc = cur ? cur.opts : []; // keep an accent offer for the last letter after the spelling ones
+    cur = { el, pos: pos - 1, ch: v[pos - 1], opts: sp.opts.concat(acc), sel: 0, active: false, label: sp.label }; drawHints();
+  }
   document.addEventListener('keydown', (e) => {
     if (!cur || e.target !== cur.el) return;
     if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); applyHint(cur.opts[cur.active ? cur.sel : 0]); return; }
@@ -318,7 +354,7 @@
   /* ---------------- storage ---------------- */
   const KEY = 'caminoB2.v1';
   const blank = () => ({
-    created: SP.today(), settings: { voice: '', rate: 0.9, strictAccents: false, accentHints: true, freeNav: false, dailyGoal: 60, dialect: 'es-ES' },
+    created: SP.today(), settings: { voice: '', rate: 0.9, strictAccents: false, accentHints: true, spellHints: true, freeNav: false, dailyGoal: 60, dialect: 'es-ES' },
     sections: {},   // "unitId:section" -> {best, done, date}
     tests: {},      // unitId or 'exam-A1' -> {best, passed, date}
     srs: {},        // cardId -> {u, es, en, due, ivl, ease, reps, lapses}

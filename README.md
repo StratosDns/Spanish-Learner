@@ -22,6 +22,12 @@ It takes a learner from zero to upper-intermediate (B2), following the CEFR and 
   - nouns: gender, articles, plural, the other-gender form, diminutive and augmentative
   - adjectives: the four agreement forms, comparatives, superlatives (*-ísimo*), the adverb (*-mente*)
   - you can also type an inflected form (*tuviera, lápices, altas*) to find its dictionary form. Reading pop-ups and the dictionary link straight to it
+- **Typing help** in every Spanish answer field: a row of special characters (á é í ó ú ü ñ ¿ ¡ « » …), accent suggestions
+  after a, e, i, o, u, n, ? and !, and **spelling suggestions** (`js/spell.js`): after each word, a word the course does not
+  know gets a bar with the closest real words (*amarilo → amarillo, el paragua → el paraguas, porfavor → por favor,
+  bentana → ventana*). Press Tab or click to apply. The word list is built from all the course text plus every form the
+  conjugator knows; typical learner mistakes (b/v, c/z/s, g/j, y/ll, silent h, double letters) rank first. Spelling
+  suggestions are never shown in unit tests, level exams or the placement check, and both helpers can be turned off in Settings
 - Dashboard with a daily plan, streaks, study-time tracking, progress statistics, a grammar reference and a course dictionary
 - Progress is saved in your browser. With an account (optional), it syncs to the cloud and across devices. **Settings → Backup** exports a copy.
 
@@ -101,6 +107,7 @@ js/core.js            storage, parsers, text-to-speech, mini-markdown, dictionar
 js/exercises.js       exercise runner
 js/study.js           SRS, unlocking logic, test generators
 js/morph.js           Spanish morphology engine (conjugation, plurals, agreement, form → lemma)
+js/spell.js           spelling suggestions while typing (word list from the course + all conjugated forms)
 js/forms.js           Word forms page
 js/english.js         English inflection ("(if) I had", plurals, comparatives) for translations
 data/dictionary.js    supplementary offline Spanish→English dictionary (~800 frequent words)
