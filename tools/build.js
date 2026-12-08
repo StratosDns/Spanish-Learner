@@ -57,6 +57,13 @@ const copy = (rel) => {
 };
 ['index.html', 'css', 'js', 'data', 'icons', 'manifest.webmanifest'].forEach(copy);
 fs.writeFileSync(path.join(out, 'js', 'config.js'), config);
+// every deployment asks for its own copies of the scripts and styles (?v=<build>), so a page can never mix
+// a new index.html with old files still in the offline cache
+{
+  const ip = path.join(out, 'index.html');
+  const html = fs.readFileSync(ip, 'utf8').replace(/(src|href)="((?:js|css|data)\/[^"?]+\.(?:js|css))"/g, (m, a, u) => a + '="' + u + '?v=' + build + '"');
+  fs.writeFileSync(ip, html);
+}
 
 // service worker: stamp the build id and the list of files to keep for offline use
 {
@@ -64,7 +71,7 @@ fs.writeFileSync(path.join(out, 'js', 'config.js'), config);
   (function walk(rel) {
     for (const f of fs.readdirSync(path.join(out, rel))) {
       const r = rel ? rel + '/' + f : f; const st = fs.statSync(path.join(out, r));
-      if (st.isDirectory()) walk(r); else if (/^(css|js|icons)\//.test(r) || (/^data\//.test(r) && !/^data\/(a1|a2|b1|b2)\//.test(r))) list.push(r);
+      if (st.isDirectory()) walk(r); else if (/^(css|js)\//.test(r) || (/^data\//.test(r) && !/^data\/(a1|a2|b1|b2)\//.test(r))) list.push(r + '?v=' + build); else if (/^icons\//.test(r)) list.push(r);
     }
   })('');
   // unit files are requested with ?v=<build> by js/app.js, so cache exactly those URLs

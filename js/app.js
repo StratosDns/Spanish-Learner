@@ -17,5 +17,16 @@
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]sw=1/.test(location.search);
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !local) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker:', e)));
+    // a new deployment took over: load it now if nothing is being typed, otherwise offer a button
+    const hadController = !!navigator.serviceWorker.controller; let updating = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || updating) return; updating = true;
+      const busy = Array.from(document.querySelectorAll('input[type=text], input:not([type]), textarea')).some((el) => el.value.trim() && !el.disabled);
+      if (!busy) { location.reload(); return; }
+      const bar = document.createElement('div'); bar.className = 'update-bar';
+      bar.innerHTML = 'A new version of the app is ready. <button class="btn primary">Reload</button>';
+      bar.querySelector('button').onclick = () => location.reload();
+      document.body.appendChild(bar);
+    });
   }
 })();
