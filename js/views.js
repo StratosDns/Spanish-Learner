@@ -194,22 +194,56 @@
     const speakers = [...new Set(lines.map((l) => l.who))];
     box.innerHTML = `<div class="card"><h2>🎧 ${esc(L.title)}</h2>${L.intro ? '<p>' + SP.inline(L.intro) + '</p>' : ''}
       <p class="muted small"><b>Step 1:</b> listen twice without the transcript. <b>Step 2:</b> answer the questions. <b>Step 3:</b> read the transcript, then do the dictation and the shadowing practice (repeat each line aloud, copying the rhythm).</p>
-      <div class="row"><button class="btn primary" id="l-play">▶ Play</button><button class="btn" id="l-slow">🐢 Play slowly</button><button class="btn ghost" id="l-tr">Show transcript</button></div>
+      <div class="player">
+        <div class="row lp-ctrl"><button class="btn ghost" id="lp-start" title="Back to the start"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="btn ghost" id="lp-prev" title="Previous line"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18 5v14L7 12z"/></svg></button><button class="btn primary" id="lp-play">▶ Play</button><button class="btn ghost" id="lp-next" title="Next line"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 5v14l11-7z"/></svg></button><button class="btn ghost" id="lp-end" title="Go to the last line"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><button class="btn" id="lp-slow" aria-pressed="false" title="Play more slowly">🐢 Slow</button></div>
+        <input type="range" id="lp-seek" min="0" max="${Math.max(0, lines.length - 1)}" step="1" value="0" aria-label="Position in the dialogue (one step per line)">
+        <div class="row between muted small"><span id="lp-time"></span><span id="lp-line"></span></div>
+      </div>
+      <div class="row"><button class="btn ghost" id="l-tr">Show transcript</button></div>
       <div id="l-script" class="script" style="display:none">${lines.map((l, i) => `<div class="line s${speakers.indexOf(l.who) % 4}"><button class="say-line" data-i="${i}">🔊</button>${l.who ? '<b class="who">' + esc(l.who) + ':</b> ' : ''}<span class="es">${esc(l.es)}</span>${l.en ? '<div class="en">' + esc(l.en) + '</div>' : ''}${SP.hasRecognition ? '<button class="mic" data-i="' + i + '" title="Shadowing: say this line">🎤</button><span class="mic-res" data-r="' + i + '"></span>' : ''}</div>`).join('')}</div></div>
       <div class="card"><div class="row between"><h2>Questions</h2><button class="btn primary" id="l-go">Start →</button></div><div id="l-run"></div></div>
       <div class="card"><div class="row between"><div><h2>Dictation</h2><p class="muted small">Listen and type exactly what you hear. This is extra practice and is not required to complete the section.</p></div><button class="btn" id="l-dict">Start dictation</button></div><div id="l-drun"></div></div>`;
     const voices = SP.dialogueVoices(lines, L.voices);
     const isStage = (l) => /^\(.*\)$/.test(l.es.trim());
     const sayLine = (i, slow) => { const l = lines[i]; if (isStage(l)) return Promise.resolve(); const v = voices[SP.speakerKey(l.who)] || {}; return SP.speak(l.es, { gender: v.gender, variant: v.variant, slow }); };
-    const playAll = async (b, slow) => {
-      if (b.dataset.on) { b.dataset.on = ''; SP.stopSpeech(); return; } b.dataset.on = '1';
-      for (let i = 0; i < lines.length; i++) { if (!b.dataset.on) break; box.querySelectorAll('.line').forEach((x, j) => x.classList.toggle('playing', i === j)); await sayLine(i, slow); await new Promise((r) => setTimeout(r, 350)); }
-      box.querySelectorAll('.line').forEach((x) => x.classList.remove('playing')); b.dataset.on = '';
+    /* player: the timeline moves one line at a time (speech cannot jump inside a sentence); drag it, or use the
+       buttons, to start over, go back, skip ahead or go straight to the end, while playing or paused */
+    const P = { i: 0, playing: false, slow: false, run: 0 };
+    const est = (l) => (isStage(l) ? 0 : l.es.length / 13 + 0.35); // rough seconds per line at normal speed
+    const secs = lines.map(est), total = secs.reduce((a, b) => a + b, 0);
+    const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.round(t % 60)).padStart(2, '0');
+    const seek = box.querySelector('#lp-seek'), playBtn = box.querySelector('#lp-play');
+    const draw = (i) => {
+      i = i == null ? P.i : i; const k = P.slow ? 1.45 : 1;
+      seek.value = i; seek.style.setProperty('--pct', (lines.length > 1 ? (i / (lines.length - 1)) * 100 : 0) + '%');
+      box.querySelector('#lp-time').textContent = fmt(secs.slice(0, i).reduce((a, b) => a + b, 0) * k) + ' / ' + fmt(total * k);
+      box.querySelector('#lp-line').textContent = 'Line ' + (i + 1) + ' of ' + lines.length;
+      playBtn.textContent = P.playing ? '⏸ Pause' : '▶ Play';
+      box.querySelectorAll('.line').forEach((x, j) => x.classList.toggle('playing', P.playing && j === P.i));
     };
-    box.querySelector('#l-play').onclick = (e) => playAll(e.target, false);
-    box.querySelector('#l-slow').onclick = (e) => playAll(e.target, true);
+    const play = async () => {
+      const my = ++P.run; P.playing = true; if (P.i >= lines.length) P.i = 0;
+      while (P.i < lines.length) {
+        draw(); await sayLine(P.i, P.slow); if (my !== P.run) return;
+        await new Promise((r) => setTimeout(r, 350)); if (my !== P.run) return;
+        if (P.i === lines.length - 1) break; P.i++;
+      }
+      P.playing = false; P.i = 0; draw(); // finished: back to the start, ready to listen again
+    };
+    const pause = () => { P.run++; P.playing = false; SP.stopSpeech(); draw(); };
+    const goTo = (i) => { const was = P.playing; if (was) { P.run++; SP.stopSpeech(); } P.i = Math.max(0, Math.min(lines.length - 1, i)); if (was) play(); else draw(); };
+    playBtn.onclick = () => (P.playing ? pause() : play());
+    box.querySelector('#lp-start').onclick = () => goTo(0);
+    box.querySelector('#lp-prev').onclick = () => goTo(P.i - 1);
+    box.querySelector('#lp-next').onclick = () => goTo(P.i + 1);
+    box.querySelector('#lp-end').onclick = () => goTo(lines.length - 1);
+    box.querySelector('#lp-slow').onclick = (e) => { P.slow = !P.slow; e.currentTarget.setAttribute('aria-pressed', P.slow); e.currentTarget.classList.toggle('on', P.slow); e.currentTarget.textContent = P.slow ? '🐢 Slow: on' : '🐢 Slow'; draw(); };
+    seek.oninput = () => draw(+seek.value);   // while dragging: just show where you are
+    seek.onchange = () => goTo(+seek.value);  // on release: jump there (and keep playing if it was playing)
+    draw();
+    window.addEventListener('hashchange', () => { if (P.playing) pause(); }, { once: true });
     box.querySelector('#l-tr').onclick = (e) => { const s = box.querySelector('#l-script'); const on = s.style.display === 'none'; s.style.display = on ? 'block' : 'none'; e.target.textContent = on ? 'Hide transcript' : 'Show transcript'; };
-    box.querySelectorAll('.say-line').forEach((b) => (b.onclick = () => { SP.stopSpeech(); sayLine(+b.dataset.i); }));
+    box.querySelectorAll('.say-line').forEach((b) => (b.onclick = () => { if (P.playing) pause(); SP.stopSpeech(); sayLine(+b.dataset.i); }));
     box.querySelectorAll('.mic').forEach((b) => (b.onclick = async () => {
       const i = +b.dataset.i; const out = box.querySelector('[data-r="' + i + '"]'); out.textContent = '…listening'; b.classList.add('rec');
       try { const alts = await SP.listen(); const best = Math.max(...alts.map((a) => SP.similarity(a, lines[i].es))); out.innerHTML = (best >= 0.85 ? '✅ ' : best >= 0.6 ? '🟡 ' : '❌ ') + Math.round(best * 100) + '% <span class="muted small">heard: “' + esc(alts[0]) + '”</span>'; }
