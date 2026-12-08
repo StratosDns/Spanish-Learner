@@ -75,3 +75,9 @@ variants (with and without the subject pronoun, and so on). The learner can also
 
 ## Listening voices
 Each speaker gets a male or female voice, worked out from their name (*Sarah*, *Daniel*), title or role (*Sra.*, *Doctora*, *Camarero*), or how they introduce themselves (*Me llamo Sarah*, *encantada*). When the label gives no clue (*Turista*, *Paciente*, *Testigo*…), set it explicitly in the unit: `listening: { voices: { 'Turista': 'f' }, … }`. Lines that are stage directions in parentheses, e.g. *(Suena el timbre.)*, are shown but not read aloud.
+
+## Gender of people in exercises
+Learners cannot be expected to know whether a name (Carmen, Yoko, Sean…) is a man's or a woman's. Whenever the answer
+depends on a person's gender (agreement, *lo/la*, *-o/-a*), say it in the hint or the question:
+`f|Carmen es {española}.|(español · Carmen is a woman)`, `(two women)`, `(a man and a woman)`.
+

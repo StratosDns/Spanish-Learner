@@ -173,7 +173,7 @@ A **direct object** is the person or thing that receives the action: *I buy **th
         'f|—¿Quieres estas botas? —Sí, quiero comprar{las}.|',
         'f|—¿Me llamas mañana? —Sí, {te} llamo a las diez.|',
         'm|—¿Te gusta el vestido? —Sí, me ___ llevo.|*lo|la|le',
-        'm|—¿Ves a Marta? —No, no ___ veo.|*la|lo|le',
+        'm|—¿Ves a Marta? —No, no ___ veo. (Marta is a woman)|*la|lo|le',
         'm|—¿Y los pantalones? —___ pruebo ahora.|*Me los|Me las|Me lo',
         'm|Which is correct?|*Quiero probarlo.|Quiero lo probar.|Lo quiero probarlo.',
         'm|Which is correct?|*No la tengo.|No tengo la.|La no tengo.',
