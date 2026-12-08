@@ -266,14 +266,65 @@
     const pool = pref.length ? pref : vs;
     return alt && pool.length > 1 ? pool[1] : (alt && vs.length > 1 ? vs.find((v) => v !== pool[0]) : pool[0]);
   };
+  /* ---- gender-aware voices for dialogues ---- */
+  const VOICE_F = /\b(female|mujer|helena|laura|elvira|sabina|dalia|elena|salom[eé]|paloma|ximena|triana|irene|abril|estrella|l[ií]a|beatriz|camila|catalina|larissa|renata|paola|yolanda|nuria|carla|valentina|m[oó]nica|paulina|lupe|conchita|penelope|luc[ií]a|esperanza|marisol|mar[ií]a|sof[ií]a|belkys|karla|lorena|marta|francisca|andrea|vera|sara|ana|isabella|tatiana|soledad|marina|google espa[nñ]ol)\b/i;
+  const VOICE_M = /\b(male|hombre|pablo|[aá]lvaro|ra[uú]l|jorge|gonzalo|tom[aá]s|enrique|diego|juan|carlos|miguel|andr[eé]s|gerardo|liberto|emilio|sa[uú]l|alonso|arnau|dar[ií]o|el[ií]as|nil|teo|alex|mateo|lorenzo|cristian|federico|gabriel|manuel|mario|sebasti[aá]n|rodrigo|pedro|javier|francisco|luis|jos[eé]|antonio|alberto|cristobal|crist[oó]bal)\b/i;
+  SP.voiceGender = (v) => { if (!v) return null; const n = v.name.replace(/microsoft|google|online|natural|desktop|\(.*?\)|-/gi, ' '); if (VOICE_M.test(n) && !/female/i.test(v.name)) return 'm'; if (VOICE_F.test(n) || /google/i.test(v.name)) return 'f'; return null; };
+  /* voice for a gender ('m' | 'f'); variant picks a different voice for a second speaker of the same gender */
+  SP.voiceFor = (gender, variant) => {
+    const st = SP.state.settings; const vs = SP.voices;
+    if (!vs.length) return { voice: null, pitch: (gender === 'm' ? 0.75 : gender === 'f' ? 1.15 : 1) * (variant ? (variant % 2 ? 1.08 : 0.93) : 1) };
+    const pref = vs.filter((v) => v.lang.replace('_', '-').startsWith(st.dialect));
+    const pool = pref.length ? pref : vs;
+    const chosen = st.voice ? vs.find((x) => x.name === st.voice) : null;
+    if (!gender) return { voice: chosen || pool[0], pitch: 1 };
+    const order = (list) => (chosen && list.includes(chosen) ? [chosen].concat(list.filter((v) => v !== chosen)) : list);
+    let match = order(pool.filter((v) => SP.voiceGender(v) === gender));
+    if (!match.length) match = order(vs.filter((v) => SP.voiceGender(v) === gender)); // same gender in another Spanish dialect
+    if (match.length) { const v = match[(variant || 0) % match.length]; return { voice: v, pitch: match.length > (variant || 0) ? 1 : (variant % 2 ? 1.08 : 0.94) }; }
+    // no voice of that gender installed: shift the pitch of the available voice
+    const base = chosen || pool[0]; const bg = SP.voiceGender(base);
+    const pitch = gender === 'm' ? (bg === 'm' ? 1 : 0.72) : (bg === 'f' ? 1 : 1.2);
+    return { voice: base, pitch: pitch * (variant ? (variant % 2 ? 1.06 : 0.95) : 1) };
+  };
+  /* who is speaking? 'm' | 'f' | null, from an explicit map, the label, or the speaker's own lines */
+  const NAMES_F = new Set('sarah sara hanna hannah irene marta bea beatriz clara sofía sofia elena celia lena ana anna lucía lucia patricia marina alicia rosa carla begoña carmen inés ines natalia carolina paula laura claudia lola emma pilar nuria julia isabel teresa raquel cristina mónica monica silvia andrea eva elisa susana rocío rocio yolanda sonia mar maría maria luisa dolores mercedes pepa olga nerea alba noelia lidia daniela valentina camila gabriela adriana lorena verónica veronica victoria esther amparo rosario consuelo marisa marisol mari josefa juana catalina inmaculada concha montse montserrat aurora vanesa jessica jennifer kate mary jane susan lisa anne yuki mei'.split(' '));
+  const NAMES_M = new Set('lucas javi javier raúl raul sven nico nicolás hugo adrián adrian daniel dani iván ivan marcos tomás tomas pedro julián julian sergio mateo rubén ruben nacho ignacio luis rafa rafael alberto antonio ramón ramon jorge óscar oscar oliver roberto tom diego carlos manuel josé jose juan miguel pablo álvaro alvaro andrés andres fernando francisco paco pepe enrique alejandro david jaime víctor victor gonzalo martín martin alfonso emilio felipe ricardo santiago samuel álex alex marco kenji ben james john peter george jack amir ahmed pierre'.split(' '));
+  const ROLE_F = /^(doctora|profesora|maestra|presentadora|locutora|examinadora|entrevistadora|camarera|dependienta|vendedora|operadora|adivina|chica|niña|nina|abuela|madre|mamá|mama|hermana|hija|tía|tia|enfermera|jefa|directora|azafata|señora|senora|sra|srta|señorita|doña|dona)\b/i;
+  const ROLE_M = /^(doctor|profesor|maestro|presentador|locutor|examinador|entrevistador|camarero|dependiente|vendedor|operador|chico|niño|nino|abuelo|padre|papá|papa|hermano|hijo|tío|tio|enfermero|jefe|director|policía|policia|joven|señor|senor|sr|don|caballero|inspector)\b/i;
+  SP.speakerKey = (who) => String(who || '').replace(/\s*\(.*?\)\s*/g, '').trim();
+  SP.speakerGender = (who, lines, explicit) => {
+    const key = SP.speakerKey(who);
+    if (explicit && explicit[key]) return explicit[key];
+    const first = key.split(/\s+/)[0].replace(/\.$/, '').toLowerCase();
+    if (NAMES_F.has(first)) return 'f'; if (NAMES_M.has(first)) return 'm';
+    if (ROLE_F.test(key)) return 'f'; if (ROLE_M.test(key)) return 'm';
+    const own = (lines || []).filter((l) => SP.speakerKey(l.who) === key).map((l) => l.es).join(' ');
+    const intro = own.match(/\b(?:[Mm]e llamo|[Ss]oy)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)/);
+    if (intro) { const n = intro[1].toLowerCase(); if (NAMES_F.has(n)) return 'f'; if (NAMES_M.has(n)) return 'm'; }
+    const adj = own.match(/\b(?:encantad|cansad|nervios|content|preocupad|enfadad|agotad|emocionad|segur|lista|listo)([ao])\b|\b(encantada|nerviosísima|contentísima|encantado|nerviosísimo)\b/i);
+    if (adj) { const w = adj[0].toLowerCase(); return /a$|ísima$/.test(w) ? 'f' : 'm'; }
+    return null;
+  };
+  /* genders for every speaker of a dialogue: unknown speakers get the gender that contrasts with the others */
+  SP.dialogueVoices = (lines, explicit) => {
+    const keys = [...new Set(lines.map((l) => SP.speakerKey(l.who)).filter(Boolean))];
+    const g = {}; keys.forEach((k) => (g[k] = SP.speakerGender(k, lines, explicit)));
+    keys.filter((k) => !g[k]).forEach((k) => { const f = keys.filter((x) => g[x] === 'f').length, m = keys.filter((x) => g[x] === 'm').length; g[k] = f > m ? 'm' : m > f ? 'f' : 'f'; });
+    const seen = { m: 0, f: 0 }; const out = {};
+    keys.forEach((k) => { out[k] = { gender: g[k], variant: seen[g[k]]++ }; });
+    return out;
+  };
   SP.speak = (text, opts) => new Promise((res) => {
     opts = opts || {};
     if (!synth) { res(); return; }
     const u = new SpeechSynthesisUtterance(String(text).replace(/[*_{}]/g, ''));
     u.lang = SP.state.settings.dialect || 'es-ES';
-    const v = SP.pickVoice(opts.alt); if (v) { u.voice = v; u.lang = v.lang; }
+    let pitch = opts.pitch || 1;
+    if (opts.gender) { const r = SP.voiceFor(opts.gender, opts.variant); if (r.voice) { u.voice = r.voice; u.lang = r.voice.lang; } pitch = r.pitch; }
+    else { const v = SP.pickVoice(opts.alt); if (v) { u.voice = v; u.lang = v.lang; } }
     u.rate = (opts.rate || SP.state.settings.rate || 0.9) * (opts.slow ? 0.7 : 1);
-    u.pitch = opts.pitch || 1;
+    u.pitch = pitch;
     u.onend = res; u.onerror = res;
     synth.speak(u);
   });

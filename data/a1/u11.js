@@ -301,6 +301,7 @@ os esperamos = we are waiting for you, see you there`,
     ]
   },
   listening: {
+    voices: { 'Turista': 'f', 'Señor': 'm' }, // speaker genders for text-to-speech
     title: 'Perdone, ¿cómo llego al museo?',
     intro: 'A tourist asks a local for directions in Bilbao.',
     script: `Turista: Perdone, ¿sabe dónde está el museo Guggenheim? | Excuse me, do you know where the Guggenheim Museum is?

@@ -267,6 +267,7 @@ el testigo = witness`,
     ]
   },
   listening: {
+    voices: { 'Policía': 'm', 'Testigo': 'm' }, // speaker genders for text-to-speech
     title: 'El testigo',
     intro: 'A police officer questions a witness (*testigo*) about a robbery in a shop. Later, the officer reports to the inspector.',
     script: `Policía: Buenos días. ¿Usted vio lo que pasó en la joyería? | Good morning. Did you see what happened at the jeweller's?

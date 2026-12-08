@@ -279,6 +279,7 @@ notar = to notice`,
     ]
   },
   listening: {
+    voices: { 'Periodista': 'f', 'Señora': 'f', 'Joven': 'm', 'Señor': 'm', 'Chica': 'f' }, // speaker genders for text-to-speech
     title: 'Debate en la radio: ¿Qué hacemos por el planeta?',
     intro: 'A radio programme asks people in the street what they do for the environment.',
     script: `Periodista: Buenos días. Estamos en la calle preguntando: ¿qué hace usted por el medio ambiente? Señora, ¿recicla? | Good morning. We're in the street asking: what do you do for the environment? Madam, do you recycle?

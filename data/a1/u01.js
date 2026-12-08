@@ -335,6 +335,7 @@ Hi Kenji! You say "fin de semana". My name is Marco. I'm Italian, from Rome. I'm
     ]
   },
   listening: {
+    voices: { 'Recepcionista': 'm', 'Estudiante': 'f' }, // speaker genders for text-to-speech
     title: 'En la recepción de la escuela',
     intro: 'A new student arrives at the reception desk of a language school in Salamanca.',
     script: `Recepcionista: Buenos días. ¿Qué tal? | Good morning. How are you?

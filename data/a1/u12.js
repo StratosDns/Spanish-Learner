@@ -330,6 +330,7 @@ mejor = better`,
     ]
   },
   listening: {
+    voices: { 'Doctora': 'f', 'Paciente': 'm' }, // speaker genders for text-to-speech
     title: 'En la consulta del médico',
     intro: 'Mr. Álvarez goes to see his doctor.',
     script: `Doctora: Buenos días, señor Álvarez. Siéntese, por favor. ¿Qué le pasa? | Good morning, Mr. Álvarez. Sit down, please. What's the matter?

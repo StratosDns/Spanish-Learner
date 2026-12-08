@@ -254,6 +254,7 @@ poco a poco = little by little`,
     ]
   },
   listening: {
+    voices: { 'Recepcionista': 'f', 'Rubén': 'm' }, // speaker genders for text-to-speech
     title: 'Llamando al centro de salud',
     intro: 'Rubén phones his health centre to make an appointment.',
     script: `Recepcionista: Centro de salud La Paz, buenos días. | La Paz health centre, good morning.

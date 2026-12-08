@@ -198,7 +198,9 @@
       <div id="l-script" class="script" style="display:none">${lines.map((l, i) => `<div class="line s${speakers.indexOf(l.who) % 4}"><button class="say-line" data-i="${i}">🔊</button>${l.who ? '<b class="who">' + esc(l.who) + ':</b> ' : ''}<span class="es">${esc(l.es)}</span>${l.en ? '<div class="en">' + esc(l.en) + '</div>' : ''}${SP.hasRecognition ? '<button class="mic" data-i="' + i + '" title="Shadowing: say this line">🎤</button><span class="mic-res" data-r="' + i + '"></span>' : ''}</div>`).join('')}</div></div>
       <div class="card"><div class="row between"><h2>Questions</h2><button class="btn primary" id="l-go">Start →</button></div><div id="l-run"></div></div>
       <div class="card"><div class="row between"><div><h2>Dictation</h2><p class="muted small">Listen and type exactly what you hear. This is extra practice and is not required to complete the section.</p></div><button class="btn" id="l-dict">Start dictation</button></div><div id="l-drun"></div></div>`;
-    const sayLine = (i, slow) => SP.speak(lines[i].es, { alt: speakers.indexOf(lines[i].who) % 2 === 1, pitch: [1, 1.1, 0.9, 1.2][speakers.indexOf(lines[i].who) % 4], slow });
+    const voices = SP.dialogueVoices(lines, L.voices);
+    const isStage = (l) => /^\(.*\)$/.test(l.es.trim());
+    const sayLine = (i, slow) => { const l = lines[i]; if (isStage(l)) return Promise.resolve(); const v = voices[SP.speakerKey(l.who)] || {}; return SP.speak(l.es, { gender: v.gender, variant: v.variant, slow }); };
     const playAll = async (b, slow) => {
       if (b.dataset.on) { b.dataset.on = ''; SP.stopSpeech(); return; } b.dataset.on = '1';
       for (let i = 0; i < lines.length; i++) { if (!b.dataset.on) break; box.querySelectorAll('.line').forEach((x, j) => x.classList.toggle('playing', i === j)); await sayLine(i, slow); await new Promise((r) => setTimeout(r, 350)); }

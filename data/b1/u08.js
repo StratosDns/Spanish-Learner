@@ -254,6 +254,7 @@ el buen humor = good mood, good humour`,
     ]
   },
   listening: {
+    voices: { 'Agente': 'f', 'Natalia': 'f', 'Alberto': 'm' }, // speaker genders for text-to-speech
     title: 'En la agencia inmobiliaria',
     intro: 'A couple, Alberto and Natalia, visit an estate agent in Valencia.',
     script: `Agente: Buenos días. ¿En qué puedo ayudarles? | Good morning. How can I help you?

@@ -274,6 +274,7 @@ con antelación = in advance`,
     ]
   },
   listening: {
+    voices: { 'Guía': 'f', 'Turista': 'm' }, // speaker genders for text-to-speech
     title: 'La visita guiada',
     intro: 'A tour guide shows a group around the old town of Toledo.',
     script: `Guía: Buenos días a todos y bienvenidos a Toledo, la ciudad de las tres culturas. Les pido que se acerquen un poco, por favor. | Good morning, everyone, and welcome to Toledo, the city of three cultures. Please come a little closer.

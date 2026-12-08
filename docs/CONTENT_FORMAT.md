@@ -72,3 +72,6 @@ variants (with and without the subject pronoun, and so on). The learner can also
 
   To add more, extend `EQUIV_PHRASES` in `js/core.js` (the first item of each group is the canonical one) and add a case to `tools/test-answers.js`.
 - Fill-in blanks and dictation stay exact (accents are only warned about, unless strict accents are on).
+
+## Listening voices
+Each speaker gets a male or female voice, worked out from their name (*Sarah*, *Daniel*), title or role (*Sra.*, *Doctora*, *Camarero*), or how they introduce themselves (*Me llamo Sarah*, *encantada*). When the label gives no clue (*Turista*, *Paciente*, *Testigo*…), set it explicitly in the unit: `listening: { voices: { 'Turista': 'f' }, … }`. Lines that are stage directions in parentheses, e.g. *(Suena el timbre.)*, are shown but not read aloud.

@@ -300,6 +300,7 @@ el campeón = champion (affectionate)`,
     ]
   },
   listening: {
+    voices: { 'Daniel': 'm', 'Todos': 'f' }, // speaker genders for text-to-speech
     title: 'El brindis',
     intro: 'At Pablo and Irene\'s wedding, the bride\'s brother, Daniel, gives a toast.',
     script: `Daniel: Buenas noches a todos. Bueno, me han pedido que diga unas palabras, así que voy a intentarlo. | Good evening, everyone. Well, they've asked me to say a few words, so I'm going to try.
