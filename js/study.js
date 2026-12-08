@@ -83,6 +83,17 @@
     [es, base].forEach((x) => { v.add(x); x.split(/\s*\/\s*/).filter((y) => y.length > 2).forEach((y) => { v.add(y); v.add(y.replace(/^(el|la|los|las|un|una)\s+/i, '')); }); });
     // "-o/-a" endings like "alto/a"
     const m = es.match(/^(\S+?)([oe])\/a$/); if (m) { v.add(m[1] + m[2]); v.add(m[1] + 'a'); }
+    // masculine and feminine of any gendered word: "el/la jefe/a", "trabajador/a", "ponerse nervioso/a", "demasiados/as"
+    const unAcc = (w) => w.replace(/([áéíóú])([ns])$/, (x, c, k) => SP.stripAccents(c) + k);
+    const gen = (fem) => base.split(/\s+/).map((t) => {
+      let g;
+      if ((g = t.match(/^(el|los|un|unos)\/(la|las|una|unas)$/i))) return fem ? g[2] : g[1];
+      if ((g = t.match(/^(\S+?)os\/as$/))) return g[1] + (fem ? 'as' : 'os');
+      if ((g = t.match(/^(\S+?)([oe])\/a$/))) return g[1] + (fem ? 'a' : g[2]);
+      if ((g = t.match(/^(\S+?[^aeiouáéíóú\/])\/a$/))) return fem ? unAcc(g[1]) + 'a' : g[1];
+      return t;
+    }).join(' ');
+    if (/\S\/(a|as|la|las|una|unas)\b/.test(base)) [gen(false), gen(true)].forEach((x) => { v.add(x); v.add(x.replace(/^(el|la|los|las|un|una)\s+/i, '')); });
     return Array.from(v).filter(Boolean);
   };
   SP.cleanEs = (es) => es.replace(/\s*\/\s*a\b/, '');

@@ -57,10 +57,10 @@ canadiense = Canadian
 # Languages
 el idioma = language
 la lengua = language, tongue
-el español / el castellano = Spanish (language)
-el inglés = English (language)
-el francés = French (language)
-el alemán = German (language)
+el español / el castellano = Spanish (the language) / a Spaniard (el español)
+el inglés = English (the language) / an Englishman
+el francés = French (the language) / a Frenchman
+el alemán = German (the language) / a German man
 hablar = to speak
 un poco = a little
 # Numbers 0–20

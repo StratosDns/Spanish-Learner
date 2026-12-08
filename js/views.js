@@ -402,15 +402,45 @@
     };
     SP.$('#gr-q').oninput = (e) => draw(e.target.value); draw();
   }
+  const DICT = { sort: 'rec', page: 1, q: '' }; // kept while the app is open
   function dictionary() {
-    main().innerHTML = '<div class="crumbs"><a href="#/">Home</a> › Dictionary</div><h1>Course dictionary</h1><p class="muted">Every word from every unit. Search in Spanish or English.</p><input id="d-q" class="free" placeholder="Search…"><div id="d-list" class="card"></div>';
+    main().innerHTML = '<div class="crumbs"><a href="#/">Home</a> › Dictionary</div><h1>Course dictionary</h1><p class="muted">Every word from every unit. Search in Spanish or English.</p>' +
+      '<input id="d-q" class="free" placeholder="Search…">' +
+      '<div class="row d-tools"><label class="small">Sort <select id="d-sort"><option value="rec">Recommended (course order)</option><option value="az">Alphabetical A → Z</option><option value="za">Alphabetical Z → A</option></select></label></div>' +
+      '<div id="d-list" class="card"></div>';
     const all = SP.allUnits().filter((u) => u.data).flatMap((u) => SP.vocabList(u.data).map((v) => Object.assign({ L: u.level, n: u.n }, v)));
-    const draw = (q) => {
-      q = SP.norm(q || ''); const r = (q ? all.filter((v) => SP.norm(v.es).includes(q) || SP.norm(v.en).includes(q)) : all).slice(0, 300);
-      SP.$('#d-list').innerHTML = '<p class="muted small">' + (q ? r.length + ' results' : all.length + ' words in the course · showing the first 300') + '</p><div class="vgrid">' + r.map((v) => `<div class="vitem"><button class="say" data-say="${esc(SP.cleanEs(v.es))}">🔊</button><div><div class="es">${esc(v.es)} <span class="pill tiny">${v.L}·${v.n}</span> <a class="pill tiny" href="#/forms/${encodeURIComponent(v.es.replace(/^(el|la|los|las)\s+/, '').split(/\s*\/\s*|\s*;/)[0].replace(/\s*\(.*?\)/g, '').trim())}" title="All forms">forms</a></div><div class="en">${esc(v.en)}</div></div></div>`).join('') + '</div>';
+    const key = (v) => SP.norm(v.es).replace(/^(el\/la|los\/las|el|la|los|las|un|una|unos|unas) /, '');
+    const PER = 100;
+    const pager = (page, pages) => pages < 2 ? '' : `<div class="pager row">
+      <button class="btn small ghost" data-pg="1" ${page === 1 ? 'disabled' : ''} title="First page">«</button>
+      <button class="btn small ghost" data-pg="${page - 1}" ${page === 1 ? 'disabled' : ''} title="Previous page">‹ Prev</button>
+      <span class="small">Page <input class="pg-in" type="number" min="1" max="${pages}" value="${page}" aria-label="Page number"> of ${pages}</span>
+      <button class="btn small ghost" data-pg="${page + 1}" ${page === pages ? 'disabled' : ''} title="Next page">Next ›</button>
+      <button class="btn small ghost" data-pg="${pages}" ${page === pages ? 'disabled' : ''} title="Last page">»</button></div>`;
+    const draw = (scroll) => {
+      const q = SP.norm(DICT.q || '');
+      let r = q ? all.filter((v) => SP.norm(v.es).includes(q) || SP.norm(v.en).includes(q)) : all.slice();
+      if (DICT.sort !== 'rec') { r.sort((a, b) => key(a).localeCompare(key(b), 'es')); if (DICT.sort === 'za') r.reverse(); }
+      const pages = Math.max(1, Math.ceil(r.length / PER));
+      DICT.page = Math.min(Math.max(1, DICT.page), pages);
+      const from = (DICT.page - 1) * PER, shown = r.slice(from, from + PER);
+      const info = (q ? r.length + ' results' : all.length + ' words in the course') + (r.length ? ' · showing ' + (from + 1) + '–' + (from + shown.length) : '');
+      const box = SP.$('#d-list');
+      box.innerHTML = '<p class="muted small">' + info + '</p>' + pager(DICT.page, pages) + '<div class="vgrid">' + shown.map((v) => `<div class="vitem"><button class="say" data-say="${esc(SP.cleanEs(v.es))}">🔊</button><div><div class="es">${esc(v.es)} <span class="pill tiny">${v.L}·${v.n}</span> <a class="pill tiny" href="#/forms/${encodeURIComponent(v.es.replace(/^(el|la|los|las)\s+/, '').split(/\s*\/\s*|\s*;/)[0].replace(/\s*\(.*?\)/g, '').trim())}" title="All forms">forms</a></div><div class="en">${esc(v.en)}</div></div></div>`).join('') + '</div>' + pager(DICT.page, pages);
+      const go = (n) => { DICT.page = n; draw(true); };
+      box.querySelectorAll('[data-pg]').forEach((b) => { b.onclick = () => go(+b.dataset.pg); });
+      box.querySelectorAll('.pg-in').forEach((i) => {
+        const jump = () => { const n = parseInt(i.value, 10); if (n >= 1) go(Math.min(n, pages)); else i.value = DICT.page; };
+        i.onchange = jump; i.onkeydown = (e) => { if (e.key === 'Enter') jump(); };
+      });
+      if (scroll) SP.$('#d-q').scrollIntoView({ block: 'start', behavior: 'smooth' });
     };
-    SP.$('#d-q').after(SP.charBar(SP.$('#d-q')));
-    SP.$('#d-q').oninput = (e) => draw(e.target.value); draw();
+    const qi = SP.$('#d-q'), so = SP.$('#d-sort');
+    qi.value = DICT.q; so.value = DICT.sort;
+    qi.after(SP.charBar(qi));
+    qi.oninput = (e) => { DICT.q = e.target.value; DICT.page = 1; draw(); };
+    so.onchange = () => { DICT.sort = so.value; DICT.page = 1; draw(); };
+    draw();
   }
 
   /* ======================= STATS ======================= */
