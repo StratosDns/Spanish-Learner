@@ -152,7 +152,8 @@
   }
 
   function wrapWords(text) {
-    return text.split(/\n\s*\n/).map((para) => '<p>' + esc(para.trim()).replace(/([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)/g, '<span class="w">$1</span>') + '</p>').join('');
+    // split the RAW text into words / non-words first, then escape each piece (escaping first would turn " into &quot; and wrap "quot")
+    return text.split(/\n\s*\n/).map((para) => '<p>' + para.trim().split(/([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)/).map((part, i) => (i % 2 ? '<span class="w">' + esc(part) + '</span>' : esc(part))).join('') + '</p>').join('');
   }
   function bindLookup(root) {
     const pop = document.createElement('div'); pop.className = 'lookup'; pop.style.display = 'none'; document.body.appendChild(pop);
@@ -281,7 +282,7 @@
       let shown = false;
       const reveal = () => {
         if (shown) return; shown = true; SP.$('#rv-back').style.visibility = 'visible'; SP.$('#rv-show').style.display = 'none'; SP.$('#rv-grades').style.display = 'flex';
-        if (inp) { const r = SP.compare(inp.value, SP.esVariants(c.es)); inp.classList.add(r === 'no' ? 'bad' : r === 'accent' ? 'meh' : 'good'); inp.disabled = true; }
+        if (inp) { const r = SP.compare(inp.value, SP.esVariants(c.es), true); inp.classList.add(r === 'no' ? 'bad' : r === 'accent' ? 'meh' : 'good'); inp.disabled = true; }
         SP.speak(SP.cleanEs(c.es));
       };
       SP.$('#rv-reveal').onclick = reveal;

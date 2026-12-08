@@ -61,3 +61,14 @@ variants (with and without the subject pronoun, and so on). The learner can also
 | Reading length | 120–200 words | 200–300 | 300–450 | 450–650 |
 | Listening lines | 10–16 | 14–20 | 16–24 | 18–26 |
 | Writing target | 40–60 words | 70–100 | 120–150 | 180–250 |
+
+## How answers are checked
+- **Word order (`o`)**: tiles show only the words. `¿ ? ¡ !` are separate tiles that the learner must add where needed. Commas and full stops are not required.
+- **Translations (`t`, `c`) and review cards** accept equivalent answers automatically (`SP.canon` in `js/core.js`):
+  - equivalent phrasings (*¿Cómo te llamas? = ¿Cuál es tu nombre?*, *¿Qué tal? = ¿Cómo estás?*, *Mi nombre es… = Me llamo…*)
+  - optional subject pronouns (*Yo vivo… = Vivo…*), *por favor* anywhere, numbers as digits (*20 = veinte*)
+  - clitic position (*Me puedes ayudar = Puedes ayudarme*, *Lo estoy haciendo = Estoy haciéndolo*)
+  - Spain/Latin America synonyms (*móvil/celular, coche/carro/auto, zumo/jugo, echar de menos/extrañar…*)
+
+  To add more, extend `EQUIV_PHRASES` in `js/core.js` (the first item of each group is the canonical one) and add a case to `tools/test-answers.js`.
+- Fill-in blanks and dictation stay exact (accents are only warned about, unless strict accents are on).

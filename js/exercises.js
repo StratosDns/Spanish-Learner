@@ -80,30 +80,46 @@
       return {
         focus: () => inp.focus(),
         check: () => {
-          const r = SP.compare(inp.value, it.answers); inp.disabled = true;
+          const loose = it.type === 'tr' && it.dir !== 'es-en';
+          const r = SP.compare(inp.value, it.answers, loose); inp.disabled = true;
+          const alt = loose && r !== 'no' && SP.compare(inp.value, it.answers, false) === 'no';
           inp.classList.add(r === 'no' ? 'bad' : r === 'accent' ? 'meh' : 'good');
-          return { ok: r !== 'no', accent: r === 'accent', answer: it.answers[0], say: it.dir === 'es-en' ? null : it.answers[0], override: r === 'no' };
+          return { ok: r !== 'no', accent: r === 'accent', alt, answer: it.answers[0], say: it.dir === 'es-en' ? null : (alt ? null : it.answers[0]), override: r === 'no' };
         }
       };
     }
     if (it.type === 'order') {
-      head.innerHTML = '<div class="ex-label">Put the words in order</div>' + (it.en ? '<div class="ex-prompt">“' + esc(it.en) + '”</div>' : '');
-      const words = it.es.replace(/[.?!]$/, '').split(/\s+/);
+      head.innerHTML = '<div class="ex-label">Put the words in order</div>' + (it.en ? '<div class="ex-prompt">“' + esc(it.en) + '”</div>' : '') +
+        '<div class="ex-hint">Add the question and exclamation marks yourself where they are needed (¿ … ? / ¡ … !).</div>';
+      const expected = SP.orderTokens(it.es);
+      const words = expected.filter((t) => !SP.PUNCT_TOKENS.includes(t));
       const target = document.createElement('div'); target.className = 'order-target';
       const pool = document.createElement('div'); pool.className = 'order-pool';
+      const punct = document.createElement('div'); punct.className = 'order-punct';
       let sh = SP.shuffle(words); if (sh.join(' ') === words.join(' ') && words.length > 1) sh = sh.reverse();
       sh.forEach((w) => {
         const c = document.createElement('button'); c.className = 'chip'; c.textContent = w;
         c.onclick = () => { if (c.disabled) return; (c.parentNode === pool ? target : pool).appendChild(c); };
         pool.appendChild(c);
       });
-      box.appendChild(target); box.appendChild(pool);
+      punct.innerHTML = '<span class="muted small">Punctuation:</span>';
+      SP.PUNCT_TOKENS.forEach((p) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'chip chip-punct'; b.textContent = p; b.title = 'Add “' + p + '”';
+        b.onclick = () => {
+          if (b.disabled) return;
+          const c = document.createElement('button'); c.className = 'chip chip-punct placed'; c.textContent = p; c.title = 'Remove';
+          c.onclick = () => { if (!c.disabled) c.remove(); };
+          target.appendChild(c);
+        };
+        punct.appendChild(b);
+      });
+      box.appendChild(target); box.appendChild(pool); box.appendChild(punct);
       return {
         focus: () => { },
         check: () => {
-          const given = Array.from(target.children).map((c) => c.textContent).join(' ');
+          const given = Array.from(target.children).map((c) => c.textContent);
           box.querySelectorAll('.chip').forEach((c) => (c.disabled = true));
-          const ok = SP.norm(given, true) === SP.norm(it.es, true);
+          const ok = given.length === expected.length && given.every((t, i) => t.toLowerCase() === expected[i].toLowerCase());
           target.classList.add(ok ? 'good' : 'bad');
           return { ok, answer: it.es, say: it.es };
         }
@@ -137,7 +153,7 @@
       checked = true;
       const r = ctl.check(); let ok = r.ok && !(strict && r.accent);
       const it = items[idx];
-      if (ok) { score++; fb.className = 'feedback good'; fb.innerHTML = (r.accent ? '✓ Correct, but watch the accents: <b>' + esc(r.answer) + '</b>' : '✓ ' + SP.shuffle(['¡Muy bien!', '¡Perfecto!', '¡Correcto!', '¡Genial!', '¡Exacto!'])[0]); }
+      if (ok) { score++; fb.className = 'feedback good'; fb.innerHTML = (r.alt ? '✓ Correct!' + (r.accent ? ' (watch the accents)' : '') + ' Another way to say it: <b>' + esc(r.answer) + '</b>' : r.accent ? '✓ Correct, but watch the accents: <b>' + esc(r.answer) + '</b>' : '✓ ' + SP.shuffle(['¡Muy bien!', '¡Perfecto!', '¡Correcto!', '¡Genial!', '¡Exacto!'])[0]); }
       else {
         fb.className = 'feedback bad'; fb.innerHTML = '✗ Correct answer: <b>' + esc(r.answer) + '</b>' + (r.say ? ' <button class="say" data-say="' + esc(r.say) + '">🔊</button>' : '');
         if (r.override || (r.accent && strict)) {

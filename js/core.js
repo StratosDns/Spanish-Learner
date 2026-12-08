@@ -19,13 +19,132 @@
     s = String(s).toLowerCase().replace(/[¿¡?!.,;:"«»()…]/g, ' ').replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
     return keepAccents ? s : SP.stripAccents(s).replace(/ñ/g, 'n');
   };
-  /* compare: returns 'ok' | 'accent' | 'no' */
-  SP.compare = (given, accepted) => {
+  /* compare: returns 'ok' | 'accent' | 'no'.
+     loose = true (translations): also accept equivalent phrasings, optional subject pronouns,
+     regional synonyms, clitic position, numbers in digits and "por favor" anywhere. */
+  SP.compare = (given, accepted, loose) => {
     const list = Array.isArray(accepted) ? accepted : [accepted];
     const g1 = SP.norm(given, true), g2 = SP.norm(given, false);
+    if (!g2.length) return 'no';
     for (const a of list) if (SP.norm(a, true) === g1) return 'ok';
-    for (const a of list) if (SP.norm(a, false) === g2 && SP.norm(given).length) return 'accent';
+    if (loose) { const c1 = SP.canon(given, true); for (const a of list) if (SP.canon(a, true) === c1) return 'ok'; }
+    for (const a of list) if (SP.norm(a, false) === g2) return 'accent';
+    if (loose) { const c2 = SP.canon(given, false); for (const a of list) if (SP.canon(a, false) === c2) return 'accent'; }
     return 'no';
+  };
+
+  /* ---------- word-order exercises: words and ¿ ? ¡ ! as separate tokens ---------- */
+  SP.PUNCT_TOKENS = ['¿', '?', '¡', '!'];
+  SP.orderTokens = (sentence) => {
+    const out = [];
+    String(sentence).trim().split(/\s+/).forEach((w) => {
+      w = w.replace(/^["«“(]+|["»”)]+$/g, '');
+      const lead = (w.match(/^[¿¡]+/) || [''])[0];
+      let core = w.slice(lead.length);
+      const trail = (core.match(/[?!.,;:…]+$/) || [''])[0];
+      core = core.slice(0, core.length - trail.length);
+      lead.split('').forEach((p) => out.push(p));
+      if (core) out.push(core);
+      trail.split('').filter((p) => '?!'.includes(p)).forEach((p) => out.push(p));
+    });
+    return out;
+  };
+
+  /* ---------- equivalence engine for translations ---------- */
+  const EQUIV_PHRASES = [
+    // asking someone's name
+    ['cómo te llamas', 'cuál es tu nombre', 'cómo es tu nombre', 'tu nombre cuál es'],
+    ['cómo se llama usted', 'cuál es su nombre', 'cómo es su nombre', 'cómo se llama'],
+    ['cómo se llaman ustedes', 'cuáles son sus nombres', 'cómo se llaman'],
+    ['cómo os llamáis', 'cuáles son vuestros nombres'],
+    ['me llamo', 'mi nombre es'],
+    // how are you
+    ['qué tal', 'cómo estás', 'cómo te va', 'qué tal estás', 'cómo andas'],
+    ['cómo está usted', 'cómo está', 'qué tal está usted', 'cómo le va'],
+    ['cómo estáis', 'qué tal estáis'],
+    ['cómo están ustedes', 'cómo están'],
+    // age, time, price, toilet
+    ['cuántos años tienes', 'qué edad tienes'],
+    ['cuántos años tiene usted', 'qué edad tiene usted', 'cuántos años tiene', 'qué edad tiene'],
+    ['qué hora es', 'qué horas son', 'tienes hora', 'tiene hora'],
+    ['cuánto cuesta', 'cuánto es', 'cuánto vale', 'qué precio tiene'],
+    ['cuánto cuestan', 'cuánto valen'],
+    ['dónde está el baño', 'dónde está el servicio', 'dónde están los servicios', 'dónde está el aseo', 'dónde están los baños'],
+    // greetings & courtesy
+    ['buenos días', 'buen día'],
+    ['adiós', 'chao', 'chau'],
+    ['hasta luego', 'nos vemos', 'hasta la vista'],
+    ['de nada', 'no hay de qué', 'por nada'],
+    ['mucho gusto', 'encantado', 'encantada', 'un placer'],
+    ['no entiendo', 'no comprendo', 'no lo entiendo'],
+    ['no lo sé', 'no sé'],
+    ['de acuerdo', 'vale', 'ok', 'okey', 'está bien'],
+    // regional vocabulary (Spain / Latin America)
+    ['echo de menos', 'extraño'], ['echas de menos', 'extrañas'], ['echa de menos', 'extraña'], ['echamos de menos', 'extrañamos'], ['echáis de menos', 'extrañáis'], ['echan de menos', 'extrañan'],
+    ['móvil', 'celular'], ['móviles', 'celulares'],
+    ['ordenador', 'computadora', 'computador'], ['ordenadores', 'computadoras', 'computadores'],
+    ['coche', 'carro', 'auto', 'automóvil'], ['coches', 'carros', 'autos', 'automóviles'],
+    ['zumo', 'jugo'], ['zumos', 'jugos'], ['patatas', 'papas'], ['patata', 'papa'],
+    ['gafas', 'lentes', 'anteojos'], ['billete', 'boleto'], ['billetes', 'boletos'],
+    ['camarero', 'mesero', 'mozo'], ['camarera', 'mesera', 'moza'], ['camareros', 'meseros', 'mozos'],
+    ['enfadado', 'enojado'], ['enfadada', 'enojada'], ['enfadados', 'enojados'], ['enfadadas', 'enojadas'], ['enfadarse', 'enojarse'],
+    ['bolígrafo', 'boli', 'pluma', 'lapicero'], ['autobús', 'bus'], ['frigorífico', 'nevera', 'refrigerador', 'heladera'],
+    ['chaqueta', 'chamarra', 'campera'], ['jersey', 'suéter'], ['melocotón', 'durazno'], ['aparcar', 'estacionar', 'parquear'],
+    ['conducir', 'manejar'], ['conduzco', 'manejo'], ['conduces', 'manejas'], ['conduce', 'maneja'],
+    ['coger', 'tomar'], ['cojo', 'tomo'], ['coges', 'tomas'], ['coge', 'toma'], ['cogemos', 'tomamos'], ['cogen', 'toman'], ['cogí', 'tomé'], ['cogió', 'tomó'],
+    ['bonito', 'lindo'], ['bonita', 'linda'], ['bonitos', 'lindos'], ['bonitas', 'lindas'],
+    ['empezar', 'comenzar'], ['empiezo', 'comienzo'], ['empiezas', 'comienzas'], ['empieza', 'comienza'], ['empezamos', 'comenzamos'], ['empiezan', 'comienzan'], ['empecé', 'comencé'], ['empezó', 'comenzó'],
+    ['ahora mismo', 'ahorita'], ['muy bien gracias', 'bien gracias']
+  ];
+  const PRONOUNS_ANY = new Set(['yo', 'tú', 'él', 'usted', 'ustedes', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ella']);
+  const PREPS = new Set(['a', 'de', 'con', 'para', 'por', 'sin', 'sobre', 'entre', 'hacia', 'hasta', 'según', 'segun', 'contra', 'en', 'ante', 'tras', 'que', 'como', 'excepto', 'salvo', 'incluso', 'conmigo']);
+  const CLITIC = '(?:me|te|se|nos|os|lo|la|le|los|las|les)';
+  const NUM = (() => { // Spanish number words 0–100 → digits
+    const u = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'];
+    const v = ['veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+    const t = { 30: 'treinta', 40: 'cuarenta', 50: 'cincuenta', 60: 'sesenta', 70: 'setenta', 80: 'ochenta', 90: 'noventa' };
+    const list = [];
+    u.forEach((w, i) => list.push([w, i]));
+    v.forEach((w, i) => list.push([w, 21 + i]));
+    list.push(['veintiún', 21]);
+    Object.keys(t).forEach((k) => { list.push([t[k], +k]); for (let i = 1; i <= 9; i++) list.push([t[k] + ' y ' + u[i], +k + i]); });
+    list.push(['cien', 100]);
+    return list.sort((a, b) => b[0].length - a[0].length);
+  })();
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rules = {};
+  function buildRules(keep) {
+    const f = (s) => SP.norm(s, keep);
+    const phr = [];
+    EQUIV_PHRASES.forEach((g, gi) => g.forEach((p) => phr.push([f(p), '§' + gi])));
+    NUM.forEach(([w, n]) => phr.push([f(w), String(n)]));
+    phr.sort((a, b) => b[0].length - a[0].length);
+    return phr.map(([p, c]) => [new RegExp('(^| )' + esc(p) + '(?= |$)', 'g'), c]);
+  }
+  /* canonical form of an answer, used only to decide equivalence */
+  SP.canon = function (s, keep) {
+    let t = SP.norm(s, keep);
+    const pf = / ?\bpor favor\b/.test(t); t = t.replace(/(^| )por favor(?= |$)/g, ' ').replace(/\s+/g, ' ').trim();
+    // clitic position: "me puedes ayudar" = "puedes ayudarme", "lo estoy haciendo" = "estoy haciéndolo"
+    const cre = new RegExp('(^| )(' + CLITIC + '(?: ' + CLITIC + ')?) (\\S+)( a| que| de)? (\\S+?(?:ar|er|ir|ír|ando|iendo|yendo))(?= |$)');
+    t = t.replace(cre, (m, pre, cl, v, prep, inf) => {
+      const suf = cl.replace(/ /g, '');
+      const joined = SP.morph && SP.morph.attach && keep ? SP.morph.attach(inf, suf) : inf + suf;
+      return pre + v + (prep || '') + ' ' + joined;
+    });
+    for (const [re, c] of (rules[keep ? 1 : 0] = rules[keep ? 1 : 0] || buildRules(keep))) t = t.replace(re, '$1' + c);
+    // optional subject pronouns
+    const tok = t.split(' ').filter(Boolean);
+    const out = tok.filter((w, i) => {
+      const prev = tok[i - 1];
+      if (prev && PREPS.has(prev)) return true;
+      if (keep) return !PRONOUNS_ANY.has(w);
+      const ws = w; // accent-stripped mode: "tu" and "el" are ambiguous (possessive / article)
+      if (ws === 'tu') return !(i === 0 || i === tok.length - 1);
+      if (ws === 'el') return true;
+      return !PRONOUNS_ANY.has(ws) && !['nosotros', 'nosotras', 'vosotros', 'vosotras'].includes(ws);
+    });
+    return out.join(' ') + (pf ? ' |pf' : '');
   };
 
   /* ---------------- storage ---------------- */

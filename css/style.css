@@ -235,3 +235,8 @@ td.wf-tr { padding-left: .6rem !important; }
 .acct-msg.bad { color: var(--red); } .acct-msg.good { color: var(--green); }
 .acct-tabs { gap: .3rem; }
 .form input[type=email], .form input[type=password], .form input:not([type]) { font: inherit; padding: .4rem .6rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); margin-left: .5rem; min-width: 240px; }
+
+/* word order: punctuation tiles */
+.order-punct { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .6rem; padding-top: .5rem; border-top: 1px dashed var(--line); }
+.chip-punct { min-width: 2.2rem; font-weight: 700; color: var(--blue); }
+.chip-punct.placed { min-width: 1.6rem; padding: .3rem .45rem; background: var(--blue-soft); border-color: transparent; }

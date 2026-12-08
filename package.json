@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node tools/build.js",
     "config:local": "node tools/build.js --local",
-    "test": "node tools/test-morph.js && node tools/validate.js",
+    "test": "node tools/test-morph.js && node tools/test-answers.js && node tools/validate.js",
     "validate": "node tools/validate.js"
   },
   "engines": {
