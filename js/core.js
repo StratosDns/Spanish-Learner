@@ -8,6 +8,128 @@
 
   /* ---------------- helpers ---------------- */
   SP.$ = (sel, root) => (root || document).querySelector(sel);
+  /* Special-character row for any field where the learner types Spanish.
+     SP.charBar(target) → element. target: an input/textarea, or a function returning one.
+     ⇧ (or Shift+click) gives capitals. Typing fires an 'input' event, so autosave/word counts update. */
+  const CHAR_KEYS = ['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ', '¿', '¡', '«', '»', '“', '”', '—'];
+  SP.charBar = function (target) {
+    const bar = document.createElement('div'); bar.className = 'accents'; bar.setAttribute('aria-label', 'Special characters');
+    let upper = false;
+    const shift = document.createElement('button'); shift.type = 'button'; shift.className = 'shift'; shift.textContent = '⇧'; shift.title = 'Capital letters (or hold Shift while clicking)'; shift.tabIndex = -1;
+    const keys = CHAR_KEYS.map((k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.tabIndex = -1; b.dataset.k = k;
+      b.onmousedown = (e) => e.preventDefault(); // keep focus and caret in the field
+      b.onclick = (e) => {
+        const ae = document.activeElement;
+        const el = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && bar.parentNode && bar.parentNode.contains(ae) ? ae : (typeof target === 'function' ? target() : target);
+        if (!el || el.disabled || el.readOnly) return;
+        const ch = upper !== e.shiftKey ? k.toUpperCase() : k;
+        const s = el.selectionStart ?? el.value.length, en = el.selectionEnd ?? s;
+        el.value = el.value.slice(0, s) + ch + el.value.slice(en); el.focus(); el.selectionStart = el.selectionEnd = s + ch.length;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        if (upper) setUpper(false);
+      };
+      return b;
+    });
+    const setUpper = (v) => { upper = v; shift.classList.toggle('on', v); keys.forEach((b) => { b.textContent = v ? b.dataset.k.toUpperCase() : b.dataset.k; }); };
+    shift.onmousedown = (e) => e.preventDefault(); shift.onclick = () => setUpper(!upper);
+    bar.appendChild(shift); keys.forEach((b) => bar.appendChild(b));
+    return bar;
+  };
+  /* Accent suggestions while typing (like Windows text suggestions).
+     Typing a e i o u n ? ! in a Spanish field (one that has a character row) shows a small bar at the caret:
+     a→á, u→ú ü, n→ñ, ?→ ¿…? (adds ¿ at the start of the sentence) or ¿, !→ ¡…! or ¡.
+     Click an option, or press Tab for the first one; ↑ enters the bar, ←/→ choose, Enter applies, Esc closes. */
+  const HINTS = { a: ['á'], e: ['é'], i: ['í'], o: ['ó'], u: ['ú', 'ü'], n: ['ñ'], '?': [], '!': [] };
+  const OPEN = { '?': '¿', '!': '¡' };
+  let pop = null, cur = null;
+  function hintsOn(el) {
+    if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName) || el.disabled || el.readOnly) return false;
+    if (el.tagName === 'INPUT' && !/^(text|search)$/.test(el.type)) return false;
+    if (SP.state && SP.state.settings && SP.state.settings.accentHints === false) return false;
+    for (let p = el.parentNode, i = 0; p && i < 4; p = p.parentNode, i++) if (Array.from(p.children || []).some((c) => c.classList && c.classList.contains('accents'))) return true;
+    return false;
+  }
+  function sentenceStart(v, pos) { // index where the sentence containing pos starts (after . ! ? … or a line break, skipping spaces, dashes, quotes)
+    let i = pos - 1; while (i >= 0 && !/[.!?¡¿…\n]/.test(v[i])) i--;
+    let s = i + 1; while (s < pos && /[\s—–\-«"“'‘(]/.test(v[s])) s++;
+    return s;
+  }
+  function caretXY(el, pos) {
+    const cs = getComputedStyle(el), d = document.createElement('div');
+    ['boxSizing', 'width', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+      'fontStyle', 'fontVariant', 'fontWeight', 'fontSize', 'lineHeight', 'fontFamily', 'textAlign', 'textTransform', 'textIndent', 'letterSpacing', 'wordSpacing', 'tabSize'].forEach((p) => { d.style[p] = cs[p]; });
+    Object.assign(d.style, { position: 'absolute', visibility: 'hidden', top: '0', left: '-9999px', overflow: 'hidden', whiteSpace: el.tagName === 'TEXTAREA' ? 'pre-wrap' : 'pre', overflowWrap: 'break-word' });
+    d.textContent = el.value.slice(0, pos); const sp = document.createElement('span'); sp.textContent = el.value.slice(pos, pos + 1) || '.'; d.appendChild(sp);
+    document.body.appendChild(d); const x = sp.offsetLeft, y = sp.offsetTop; d.remove();
+    const r = el.getBoundingClientRect(), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
+    return { x: Math.min(Math.max(r.left + x - el.scrollLeft, r.left), r.right - 20), y: r.top + y - el.scrollTop, lh, r };
+  }
+  function hideHints() { if (pop) pop.style.display = 'none'; cur = null; }
+  function applyHint(o) {
+    if (!cur || !o) return; const { el, pos, ch } = cur, v = el.value;
+    if (v[pos] !== ch) return hideHints();
+    let nv, caret;
+    if (o.at != null) { nv = v.slice(0, o.at) + OPEN[ch] + v.slice(o.at); caret = pos + 2; }
+    else { nv = v.slice(0, pos) + o.rep + v.slice(pos + 1); caret = pos + 1; }
+    hideHints(); el.value = nv; el.focus(); el.selectionStart = el.selectionEnd = caret;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  const QWORD = /^(qu[eé]|c[oó]mo|d[oó]nde|ad[oó]nde|cu[aá]nd[oa]|cu[aá]l(es)?|qui[eé]n(es)?|cu[aá]nt[oa]s?|por qu[eé]|para qu[eé]|de qu[eé]|de d[oó]nde|verdad|no|vale|eh|en serio|de verdad)(?![a-záéíóúüñ])/i;
+  function openOptions(v, pos, ch) { // where can ¿ / ¡ go? sentence start, and after the last comma
+    const s = sentenceStart(v, pos), seg = v.slice(s, pos);
+    if (seg.includes(OPEN[ch])) return null; // already opened
+    if (!seg.trim()) return [{ k: OPEN[ch], rep: OPEN[ch] }];
+    const words = (a, b) => v.slice(a, b).trim().split(/\s+/);
+    const short = (a) => { const w = words(a, pos); return OPEN[ch] + w.slice(0, 2).join(' ') + (w.length > 2 ? '…' : '') + ch; };
+    const out = [{ k: short(s), at: s }];
+    const c = v.lastIndexOf(',', pos - 1);
+    if (c >= s) {
+      let a = c + 1; while (a < pos && /\s/.test(v[a])) a++;
+      if (a < pos) { const alt = { k: '…, ' + short(a), at: a }; if (QWORD.test(v.slice(a, pos))) out.unshift(alt); else out.push(alt); }
+    }
+    out.push({ k: OPEN[ch], rep: OPEN[ch] });
+    return out;
+  }
+  function drawHints() {
+    if (!pop) {
+      pop = document.createElement('div'); pop.className = 'hint-pop'; pop.setAttribute('role', 'listbox'); document.body.appendChild(pop);
+      pop.addEventListener('mousedown', (e) => e.preventDefault());
+      pop.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && cur) applyHint(cur.opts[+b.dataset.i]); });
+    }
+    pop.innerHTML = cur.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (cur.active && i === cur.sel ? 'on' : '') + '">' + SP.esc(o.k) + (i === 0 ? '<kbd>Tab</kbd>' : '') + '</button>').join('');
+    pop.style.display = 'flex';
+    const c = caretXY(cur.el, cur.pos), h = pop.offsetHeight, w = pop.offsetWidth;
+    let top = c.y + c.lh + 4; if (top + h > innerHeight - 4) top = c.y - h - 4;
+    pop.style.top = Math.max(4, top) + 'px'; pop.style.left = Math.max(4, Math.min(c.x - 6, innerWidth - w - 4)) + 'px';
+  }
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!e.inputType || e.isComposing) return; // our own synthetic events
+    if (e.inputType !== 'insertText' || !e.data || !hintsOn(el)) return hideHints();
+    const ch = e.data[e.data.length - 1], lower = ch.toLowerCase();
+    if (!HINTS[lower]) return hideHints();
+    const pos = el.selectionStart - 1; if (el.value[pos] !== ch) return hideHints();
+    const opts = OPEN[ch] ? openOptions(el.value, pos, ch) : HINTS[lower].map((x) => ({ k: ch !== lower ? x.toUpperCase() : x, rep: ch !== lower ? x.toUpperCase() : x }));
+    if (!opts) return hideHints();
+    cur = { el, pos, ch, opts, sel: 0, active: false }; drawHints();
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!cur || e.target !== cur.el) return;
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); applyHint(cur.opts[cur.active ? cur.sel : 0]); return; }
+    if (e.key === 'Escape') { e.preventDefault(); hideHints(); return; }
+    if (!cur.active && e.key === 'ArrowUp') { e.preventDefault(); cur.active = true; cur.sel = 0; drawHints(); return; }
+    if (cur.active) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); cur.sel = (cur.sel + (e.key === 'ArrowRight' ? 1 : cur.opts.length - 1)) % cur.opts.length; drawHints(); return; }
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); applyHint(cur.opts[cur.sel]); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); cur.active = false; drawHints(); return; }
+    }
+    if (!/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) hideHints(); // typing on: the next input event decides again
+  }, true);
+  ['focusout', 'hashchange', 'resize'].forEach((ev) => window.addEventListener(ev, hideHints, true));
+  window.addEventListener('scroll', () => { if (cur) hideHints(); }, true);
+  document.addEventListener('mousedown', (e) => { if (cur && !(pop && pop.contains(e.target))) hideHints(); }, true);
+
   SP.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   SP.shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   SP.sample = (a, n) => SP.shuffle(a).slice(0, n);
@@ -150,7 +272,7 @@
   /* ---------------- storage ---------------- */
   const KEY = 'caminoB2.v1';
   const blank = () => ({
-    created: SP.today(), settings: { voice: '', rate: 0.9, strictAccents: false, freeNav: false, dailyGoal: 60, dialect: 'es-ES' },
+    created: SP.today(), settings: { voice: '', rate: 0.9, strictAccents: false, accentHints: true, freeNav: false, dailyGoal: 60, dialect: 'es-ES' },
     sections: {},   // "unitId:section" -> {best, done, date}
     tests: {},      // unitId or 'exam-A1' -> {best, passed, date}
     srs: {},        // cardId -> {u, es, en, due, ivl, ease, reps, lapses}

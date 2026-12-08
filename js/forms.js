@@ -132,6 +132,7 @@
     const dl = main.querySelector('#wf-list');
     setTimeout(() => { dl.innerHTML = Object.keys(L.verbs).concat(Object.keys(L.nouns), Object.keys(L.adjs)).filter((x) => !/\s/.test(x)).sort().map((x) => '<option value="' + esc(x) + '">').join(''); }, 0);
     const inp = main.querySelector('#wf-q');
+    const cb = SP.charBar(inp); cb.classList.add('full'); main.querySelector('#wf-f .row').before(cb);
     main.querySelector('#wf-f').onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim().toLowerCase(); if (v) location.hash = '#/forms/' + encodeURIComponent(v); };
     [['wf-en', 'en'], ['wf-irr', 'irr'], ['wf-vos', 'vos'], ['wf-arch', 'archaic']].forEach(([id, k]) => (main.querySelector('#' + id).onchange = (e) => { opts[k] = e.target.checked; saveOpts(); SP.route(); }));
     if (!word) {

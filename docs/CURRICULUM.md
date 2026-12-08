@@ -35,7 +35,7 @@ step), and a unit test of ≥ 80 % is required to unlock the next unit. A level 
 4. **Reading**: graded text (A1 about 120 words, B2 about 600 words). Tap any word to look it up; comprehension questions follow.
 5. **Listening**: dialogue/monologue via Spanish text-to-speech, with questions, dictation and shadowing (speech recognition where the browser supports it).
 6. **Writing & speaking**: production task with a model answer and a self-assessment checklist.
-7. **Unit test**: auto-assembled from vocabulary, grammar, reading items and dictation.
+7. **Unit test**: auto-assembled from vocabulary, grammar and dictation (no questions about the reading or dialogue, which the learner cannot see during the test).
 
 ## Syllabus
 

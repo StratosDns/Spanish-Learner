@@ -88,13 +88,27 @@
   SP.cleanEs = (es) => es.replace(/\s*\/\s*a\b/, '');
 
   /* ---------------- generators ---------------- */
+  /* Two vocab items "mean the same" if any of their English senses match (after synonyms),
+     or their Spanish forms match. Used so a distractor can never be another correct answer. */
+  const EN_SYN = [['bye', 'goodbye', 'bye-bye', 'see you', 'see you later', 'cheers'], ['hi', 'hello', 'hey'], ['thanks', 'thank you', 'thank you very much', 'many thanks', 'thanks a lot', 'thanks very much'],
+    ['ok', 'okay', 'all right', 'alright', 'fine'], ['mum', 'mom', 'mother', 'mummy', 'mommy'], ['dad', 'father', 'daddy'], ['kid', 'child'], ['kids', 'children'],
+    ['flat', 'apartment'], ['lift', 'elevator'], ['film', 'movie'], ['holiday', 'holidays', 'vacation'], ['shop', 'store'], ['autumn', 'fall'], ['sweets', 'candy'],
+    ['bathroom', 'toilet', 'restroom', 'loo'], ['nice', 'pleasant', 'friendly'], ['big', 'large'], ['small', 'little'], ['pretty', 'beautiful', 'lovely'], ['quick', 'fast'],
+    ['sorry', 'excuse me', 'pardon'], ['please', 'if you please'], ['yes', 'yeah'], ['good night', 'goodnight']];
+  const SYN = new Map(); EN_SYN.forEach((g) => g.forEach((w) => SYN.set(w, g[0])));
+  const senses = (en) => String(en || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[,;\/]| or /)
+    .map((x) => x.replace(/[!?.¡¿"“”'’]/g, '').replace(/^\s*(to|a|an|the)\s+/, '').replace(/\s+/g, ' ').trim()).filter(Boolean).map((x) => SYN.get(x) || x);
+  SP.sameMeaning = (a, b) => {
+    if (SP.norm(a.es) === SP.norm(b.es)) return true;
+    const sa = new Set(senses(a.en)); return senses(b.en).some((x) => sa.has(x));
+  };
   const vocabPool = (units) => units.flatMap((u) => SP.vocabList(u).map((v) => Object.assign({ uid: u.id }, v)));
   SP.vocabItems = (units, n, kinds) => {
     const pool = vocabPool(units); if (!pool.length) return [];
     kinds = kinds || ['es-en', 'en-es', 'audio', 'type'];
     return SP.sample(pool, Math.min(n, pool.length)).map((v, i) => {
       const k = kinds[i % kinds.length];
-      const others = SP.sample(pool.filter((x) => x.en !== v.en && x.es !== v.es), 3);
+      const others = []; for (const x of SP.shuffle(pool)) { if (others.length === 3) break; if (!SP.sameMeaning(x, v) && !others.some((o) => SP.sameMeaning(o, x))) others.push(x); }
       if (k === 'es-en') return { type: 'mc', q: 'What does **' + v.es + '** mean?', options: [v.en, ...others.map((o) => o.en)], answer: v.en };
       if (k === 'en-es') return { type: 'mc', q: 'How do you say **' + v.en + '** in Spanish?', options: [v.es, ...others.map((o) => o.es)], answer: v.es };
       if (k === 'audio') return { type: 'mc', q: 'What did you hear?', audio: SP.cleanEs(v.es), options: [v.en, ...others.map((o) => o.en)], answer: v.en };
@@ -109,17 +123,17 @@
     const lines = units.filter((u) => u.listening).flatMap((u) => SP.parseLines(u.listening.script).flatMap((l) => l.es.match(/[^.!?]+[.!?]*/g) || []).map((x) => x.trim())).filter((s) => { const w = s.split(' ').length; return w >= 3 && w <= 12; });
     return SP.sample(lines, n).map((s) => ({ type: 'dict', audio: s, answers: [s] }));
   };
+  // Tests only ask what the learner can answer from the question itself: no comprehension questions
+  // about a reading or a dialogue they cannot see or replay here (those stay in their own sections).
   SP.unitTest = (u) => [].concat(
-    SP.vocabItems([u], 8),
-    SP.grammarItems([u], 12),
-    SP.readingItems([u], 2),
-    u.listening ? SP.listeningQs(u, 1) : [],
+    SP.vocabItems([u], 10),
+    SP.grammarItems([u], 13),
     SP.dictationItems([u], 2)
   );
   SP.listeningQs = (u, n) => SP.sample((u.listening.q || []).map((q) => { const p = SP.parseEx(q); p.q = '*(' + u.listening.title + ')* ' + p.q; return p; }), n);
   SP.levelExam = (L) => {
     const us = SP.levelUnits(L).map((x) => x.data).filter(Boolean);
-    return SP.shuffle([].concat(SP.vocabItems(us, 12), SP.grammarItems(us, 26), SP.readingItems(us, 6))).concat(SP.dictationItems(us, 6));
+    return SP.shuffle([].concat(SP.vocabItems(us, 15), SP.grammarItems(us, 29))).concat(SP.dictationItems(us, 6));
   };
   SP.placementTest = (L) => { const us = SP.levelUnits(L).map((x) => x.data).filter(Boolean); return SP.shuffle([].concat(SP.vocabItems(us, 5, ['es-en', 'en-es']), SP.grammarItems(us, 10))); };
 

@@ -163,7 +163,10 @@ input.good { background: var(--green-soft); border-color: var(--green) !importan
 input.bad { background: var(--red-soft); border-color: var(--red) !important; text-decoration: line-through; }
 input.meh { background: var(--amber-soft); border-color: var(--amber) !important; }
 .accents { display: flex; gap: .25rem; margin: .5rem 0; flex-wrap: wrap; }
-.accents button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: .15rem .55rem; cursor: pointer; font-size: .95rem; }
+.accents.full { width: 100%; margin: 0; }
+.accents button.shift { font-weight: 700; }
+.accents button.shift.on { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
+.accents button { min-width: 2rem; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: .15rem .55rem; cursor: pointer; font-size: .95rem; }
 .mc-opts { display: grid; gap: .45rem; }
 .mc-opt { text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: .6rem .9rem; border-radius: 10px; font: inherit; cursor: pointer; }
 .mc-opt:hover:not(:disabled) { border-color: var(--red); }
@@ -264,3 +267,10 @@ mark.ai-err sup { color: var(--red); font-weight: 700; font-size: .7em; margin-l
 .ai-errs s { color: var(--red); }
 .ai-type { font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 .3rem; margin-left: .3rem; }
 .ai-fb details { margin: .6rem 0; } .ai-fb summary { cursor: pointer; font-weight: 600; }
+
+/* accent suggestions while typing */
+.hint-pop { position: fixed; z-index: 1000; display: none; gap: .2rem; padding: .25rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
+.hint-pop button { border: 0; background: transparent; color: var(--ink); font-size: 1.05rem; padding: .2rem .6rem; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: .1rem; }
+.hint-pop button:hover, .hint-pop button.on { background: var(--blue-soft); color: var(--blue); }
+.hint-pop button:first-child { font-weight: 600; }
+.hint-pop kbd { font-size: 10px; margin-left: .35rem; }

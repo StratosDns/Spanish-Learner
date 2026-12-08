@@ -3,21 +3,7 @@
   'use strict';
   const SP = window.SP; const esc = SP.esc;
 
-  const ACCENT_KEYS = ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'];
-  function accentBar(input) {
-    const bar = document.createElement('div'); bar.className = 'accents';
-    ACCENT_KEYS.forEach((k) => {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.tabIndex = -1;
-      b.onmousedown = (e) => e.preventDefault();
-      b.onclick = () => {
-        const el = (document.activeElement && document.activeElement.tagName === 'INPUT' && bar.parentNode.contains(document.activeElement)) ? document.activeElement : input();
-        if (!el) return; const s = el.selectionStart, e2 = el.selectionEnd;
-        el.value = el.value.slice(0, s) + k + el.value.slice(e2); el.focus(); el.selectionStart = el.selectionEnd = s + 1;
-      };
-      bar.appendChild(b);
-    });
-    return bar;
-  }
+  const accentBar = (target) => SP.charBar(target);
 
   /* render one item; returns {check():result, focus()} where result={ok, accent, answer, given} */
   function renderItem(it, box) {

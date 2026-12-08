@@ -80,6 +80,7 @@ For each submission:
 - Check whether it answers the task and meets its requirements (length, required structures, content points).
 - Judge it against the learner's level: do not penalise the absence of structures above that level, but do mention errors in structures the level should master.
 - List every real error, most important first. Copy "original" exactly from the learner's text so it can be highlighted. Do not list stylistic preferences as errors unless the phrasing is unnatural; use type "style" for those.
+- Typography that depends on the learner's keyboard is never an error: accept straight "…", curly “…” and angular «…» quotation marks equally, a hyphen instead of a dash, and straight or curly apostrophes. Do not list these, do not mention them, do not lower any score for them, and keep the learner's own quotation marks in the corrected text. (Inverted ¿ and ¡ and written accents are real Spanish spelling and must still be corrected.)
 - The corrected text must change as little as possible.
 - Write all comments and explanations in clear, simple English. Write corrections in Spanish. Accept both Spain and Latin American Spanish.
 

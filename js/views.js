@@ -236,6 +236,7 @@
       <div class="row"><button class="btn primary" id="p-done">${SP.secDone(u.id, 'production') ? '✓ Completed' : 'Mark as completed'}</button></div>`;
     bindLookup(box.querySelector('#p-mod'));
     const ta = box.querySelector('#p-txt'), wc = box.querySelector('#p-wc');
+    ta.after(SP.charBar(ta));
     const upd = () => { const n = (ta.value.trim().match(/\S+/g) || []).length; wc.textContent = n + ' words' + (P.words ? ' (target: ' + P.words + ')' : ''); };
     ta.oninput = () => { SP.state.writing[u.id] = ta.value; SP.save(); upd(); }; upd();
     aiFeedback(u, box, ta);
@@ -309,7 +310,7 @@
     const t = SP.state.tests[u.id];
     const all = SP.unitSections(u).filter((s) => !['overview', 'test'].includes(s.key));
     const missing = all.filter((s) => !SP.secDone(u.id, s.key));
-    box.innerHTML = `<div class="card"><h2>🏁 Unit test</h2><p>25 questions drawn at random from this unit: vocabulary, grammar, reading, listening and dictation. You need <b>80%</b> to pass and unlock the next unit. Each attempt has different questions.</p>
+    box.innerHTML = `<div class="card"><h2>🏁 Unit test</h2><p>25 questions drawn at random from this unit: vocabulary, grammar and dictation. You need <b>80%</b> to pass and unlock the next unit. Each attempt has different questions.</p>
       ${missing.length ? '<div class="warn">You have not completed: ' + missing.map((s) => esc(s.title || s.label)).join(', ') + '. We recommend finishing them first.</div>' : ''}
       ${t ? '<p>Best score so far: <b>' + t.best + '%</b> ' + (t.passed ? '✓ passed' : '') + '</p>' : ''}
       <button class="btn primary" id="t-go">Start test</button><div id="t-run"></div></div>`;
@@ -342,6 +343,7 @@
         <div class="row center" id="rv-show"><button class="btn primary" id="rv-reveal">Show answer (Space)</button></div>
         <div class="row center grades" id="rv-grades" style="display:none"><button class="btn bad" data-g="0">Again<kbd>1</kbd></button><button class="btn" data-g="1">Hard<kbd>2</kbd></button><button class="btn good" data-g="2">Good<kbd>3</kbd></button><button class="btn" data-g="3">Easy<kbd>4</kbd></button></div>
         <p class="muted small center">From: ${esc(unitName(c.u))}</p></div>`;
+      if (SP.$('#rv-in')) SP.$('#rv-in').after(SP.charBar(SP.$('#rv-in')));
       const sel = SP.$('#rv-mode'); sel.value = mode; sel.onchange = () => { mode = sel.value; localStorage.setItem('caminoB2.revmode', mode); draw(); };
       if (dir === 'es') SP.speak(SP.cleanEs(c.es));
       const inp = SP.$('#rv-in'); if (inp) inp.focus();
@@ -370,7 +372,7 @@
     if (!SP.examUnlocked(L)) { main().innerHTML = '<div class="card"><h2>🔒 Exam locked</h2><p>Pass all 12 unit tests of ' + L + ' first.</p></div>'; return; }
     const t = SP.state.tests['exam-' + L];
     main().innerHTML = `<div class="crumbs"><a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Exam</div><div class="card"><h1>🎓 ${L} level exam</h1>
-      <p>50 questions covering all 12 units: vocabulary, grammar, reading and dictation. Pass mark: <b>75%</b>. Passing unlocks the next level. Take your time: there is no timer. Do it in one sitting, without notes.</p>
+      <p>50 questions covering all 12 units: vocabulary, grammar and dictation. Pass mark: <b>75%</b>. Passing unlocks the next level. Take your time: there is no timer. Do it in one sitting, without notes.</p>
       ${t ? '<p>Best score: <b>' + t.best + '%</b> ' + (t.passed ? '✓ passed' : '') + '</p>' : ''}<button class="btn primary" id="x-go">Start exam</button><div id="x-run"></div></div>`;
     SP.$('#x-go').onclick = (e) => {
       e.target.style.display = 'none';
@@ -407,6 +409,7 @@
       q = SP.norm(q || ''); const r = (q ? all.filter((v) => SP.norm(v.es).includes(q) || SP.norm(v.en).includes(q)) : all).slice(0, 300);
       SP.$('#d-list').innerHTML = '<p class="muted small">' + (q ? r.length + ' results' : all.length + ' words in the course · showing the first 300') + '</p><div class="vgrid">' + r.map((v) => `<div class="vitem"><button class="say" data-say="${esc(SP.cleanEs(v.es))}">🔊</button><div><div class="es">${esc(v.es)} <span class="pill tiny">${v.L}·${v.n}</span> <a class="pill tiny" href="#/forms/${encodeURIComponent(v.es.replace(/^(el|la|los|las)\s+/, '').split(/\s*\/\s*|\s*;/)[0].replace(/\s*\(.*?\)/g, '').trim())}" title="All forms">forms</a></div><div class="en">${esc(v.en)}</div></div></div>`).join('') + '</div>';
     };
+    SP.$('#d-q').after(SP.charBar(SP.$('#d-q')));
     SP.$('#d-q').oninput = (e) => draw(e.target.value); draw();
   }
 
@@ -436,6 +439,7 @@
         <label>Speech speed: <b id="s-rv">${s.rate}</b><input type="range" id="s-rate" min="0.5" max="1.3" step="0.05" value="${s.rate}"></label>
         <button class="btn" id="s-test">🔊 Test voice</button>
         <label class="chk"><input type="checkbox" id="s-strict" ${s.strictAccents ? 'checked' : ''}> Strict accents (an answer with a missing accent counts as wrong)</label>
+        <label class="chk"><input type="checkbox" id="s-hints" ${s.accentHints !== false ? 'checked' : ''}> Accent suggestions while typing (after a, e, i, o, u, n, ? and !, a small bar offers á, ñ, ¿… : click it or press Tab)</label>
         <label class="chk"><input type="checkbox" id="s-free" ${s.freeNav ? 'checked' : ''}> Free navigation (unlock all units and levels)</label>
         <label>Daily goal (minutes) <input type="number" id="s-goal" min="10" max="300" value="${s.dailyGoal}"></label>
       </div>
@@ -443,7 +447,7 @@
       <div class="card"><h2>Backup</h2><p class="muted small">${SP.cloud && SP.cloud.user ? 'Your progress is synced to your account. You can still export a copy.' : 'Your progress is stored in this browser. Export it regularly, or create an account to sync it.'}</p>
         <div class="row"><button class="btn" id="s-exp">⬇ Export progress</button><label class="btn">⬆ Import<input type="file" id="s-imp" accept=".json" hidden></label><button class="btn bad" id="s-reset">Reset everything</button></div></div>`;
     SP.$('#s-dia').value = s.dialect; SP.$('#s-voice').value = s.voice;
-    const upd = () => { s.dialect = SP.$('#s-dia').value; s.voice = SP.$('#s-voice').value; s.rate = +SP.$('#s-rate').value; s.strictAccents = SP.$('#s-strict').checked; s.freeNav = SP.$('#s-free').checked; s.dailyGoal = +SP.$('#s-goal').value || 60; SP.$('#s-rv').textContent = s.rate; SP.save(); };
+    const upd = () => { s.dialect = SP.$('#s-dia').value; s.voice = SP.$('#s-voice').value; s.rate = +SP.$('#s-rate').value; s.strictAccents = SP.$('#s-strict').checked; s.accentHints = SP.$('#s-hints').checked; s.freeNav = SP.$('#s-free').checked; s.dailyGoal = +SP.$('#s-goal').value || 60; SP.$('#s-rv').textContent = s.rate; SP.save(); };
     main().querySelectorAll('select,input').forEach((el) => (el.onchange = upd)); SP.$('#s-rate').oninput = upd;
     SP.$('#s-test').onclick = () => SP.speak('Hola, me llamo Lucía. ¿Qué tal estás? Vamos a aprender español juntos.');
     SP.$('#s-exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(SP.state)], { type: 'application/json' })); a.download = 'camino-b2-progress-' + SP.today() + '.json'; a.click(); };
