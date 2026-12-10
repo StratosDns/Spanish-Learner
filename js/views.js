@@ -374,8 +374,8 @@
         <div class="bar"><span style="width:${pct(done, total)}%"></span></div>
         <div class="flash"><div class="front">${esc(dir === 'es' ? c.es : c.en)}</div><div class="back" id="rv-back" style="visibility:hidden">${esc(dir === 'es' ? c.en : c.es)}</div></div>
         ${dir === 'en' ? '<input id="rv-in" class="free" placeholder="Type the Spanish (optional), then press Enter" autocomplete="off">' : ''}
-        <div class="row center" id="rv-show"><button class="btn primary" id="rv-reveal">Show answer (Space)</button></div>
-        <div class="row center grades" id="rv-grades" style="display:none"><button class="btn bad" data-g="0">Again<kbd>1</kbd></button><button class="btn" data-g="1">Hard<kbd>2</kbd></button><button class="btn good" data-g="2">Good<kbd>3</kbd></button><button class="btn" data-g="3">Easy<kbd>4</kbd></button></div>
+        <div class="row center" id="rv-show"><button class="btn primary" id="rv-reveal">Show answer <kbd>Enter</kbd></button></div>
+        <div class="row center grades" id="rv-grades" style="display:none"><button class="btn bad" data-g="0">Again<kbd>1</kbd></button><button class="btn" data-g="1">Hard<kbd>2</kbd></button><button class="btn good" data-g="2">Good<kbd>3</kbd><kbd>Enter</kbd></button><button class="btn" data-g="3">Easy<kbd>4</kbd></button></div>
         <p class="muted small center">From: ${esc(unitName(c.u))}</p></div>`;
       if (SP.$('#rv-in')) SP.$('#rv-in').after(SP.charBar(SP.$('#rv-in')));
       const sel = SP.$('#rv-mode'); sel.value = mode; sel.onchange = () => { mode = sel.value; localStorage.setItem('caminoB2.revmode', mode); draw(); };
@@ -394,7 +394,15 @@
         if (!c.extra) { SP.grade(c.id, g); if (g === 0) queue.splice(Math.min(queue.length, 4), 0, Object.assign({}, c, { reps: c.reps + 1 })); }
         done++; draw();
       };
-      SP._revKeys = (e) => { if (!SP.$('.review')) return; if ((e.key === ' ' || e.key === 'Enter') && !shown) { e.preventDefault(); reveal(); } else if (shown && /^[1-4]$/.test(e.key)) grade(+e.key - 1); else if (shown && e.key === ' ') { e.preventDefault(); grade(2); } };
+      // keys: Enter shows the answer, then 1–4 grade (Enter = Good). Space and Tab are only for typing (Tab still applies a
+      // spelling/accent suggestion when its bar is open) and never move on or leave the answer box.
+      SP._revKeys = (e) => {
+        if (!SP.$('.review') || e.defaultPrevented || e.isComposing) return;
+        if (e.key === 'Tab' && e.target === inp) { e.preventDefault(); return; }
+        if (e.key === 'Enter' && !shown) { e.preventDefault(); reveal(); }
+        else if (shown && /^[1-4]$/.test(e.key)) grade(+e.key - 1);
+        else if (shown && e.key === 'Enter') { e.preventDefault(); grade(2); }
+      };
     };
     document.removeEventListener('keydown', SP._revKeyWrap || (() => { })); SP._revKeyWrap = (e) => SP._revKeys && SP._revKeys(e); document.addEventListener('keydown', SP._revKeyWrap);
     draw();
