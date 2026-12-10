@@ -400,7 +400,7 @@
         if (!SP.$('.review') || e.defaultPrevented || e.isComposing) return;
         if (e.key === 'Tab' && e.target === inp) { e.preventDefault(); return; }
         if (e.key === 'Enter' && !shown) { e.preventDefault(); reveal(); }
-        else if (shown && /^[1-4]$/.test(e.key)) grade(+e.key - 1);
+        else if (shown && /^[1-4]$/.test(e.key)) { e.preventDefault(); grade(+e.key - 1); } // the digit must not land in the next card's box
         else if (shown && e.key === 'Enter') { e.preventDefault(); grade(2); }
       };
     };

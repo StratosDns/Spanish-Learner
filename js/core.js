@@ -264,7 +264,7 @@
     ['adiós', 'chao', 'chau'],
     ['hasta luego', 'nos vemos', 'hasta la vista'],
     ['de nada', 'no hay de qué', 'por nada'],
-    ['mucho gusto', 'encantado', 'encantada', 'un placer'],
+    ['mucho gusto', 'encantado', 'encantada', 'un placer', 'es un placer', 'encantado de conocerte', 'encantada de conocerte', 'encantado de conocerle', 'encantada de conocerle', 'encantado de conocerla', 'encantada de conocerla', 'encantado de conocerlo', 'encantada de conocerlo', 'mucho gusto en conocerte', 'un placer conocerte', 'es un placer conocerte', 'encantados', 'encantadas', 'encantados de conocerte', 'encantadas de conocerte', 'encantados de conocerle'],
     ['no entiendo', 'no comprendo', 'no lo entiendo'],
     ['no lo sé', 'no sé'],
     ['de acuerdo', 'vale', 'ok', 'okey', 'está bien'],

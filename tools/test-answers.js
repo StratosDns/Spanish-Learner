@@ -11,6 +11,7 @@ T('¿Cómo estás?',['¿Qué tal?'],'ok'); T('Tengo 20 años',['Tengo veinte añ
 T('¿Me puedes ayudar?',['¿Puedes ayudarme?'],'ok'); T('Te lo voy a dar',['Voy a dártelo.'],'ok'); T('Lo estoy haciendo',['Estoy haciéndolo.'],'ok');
 T('Tengo un celular nuevo',['Tengo un móvil nuevo.'],'ok'); T('Por favor, la cuenta',['La cuenta, por favor.'],'ok'); T('¿Cuánto es?',['¿Cuánto cuesta?'],'ok');
 T('Ella es estudiante',['Es estudiante.'],'ok'); T('Vivimos en Madrid',['Nosotros vivimos en Madrid.'],'ok'); T('¿Eres Ana?',['¿Tú eres Ana?'],'ok');
+T('Encantado de conocerte',['encantado/a','encantado','encantada'],'ok'); T('encantada de conocerte',['encantado','encantada'],'ok'); T('Mucho gusto',['encantado','encantada'],'ok');
 // must stay wrong
 T('Tengo 21 años',['Tengo veinte años.'],'no'); T('¿Dónde vives?',NAME,'no'); T('Voy con',['Voy con ella.'],'no'); T('Me llamo Ana',['Me llamo Carlos.'],'no'); T('La cuenta',['La cuenta, por favor.'],'no');
 // fill/dictation stay exact (loose=false)
