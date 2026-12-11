@@ -405,7 +405,13 @@
   });
 
   /* exercises: compact string notation (see docs/CONTENT_FORMAT.md) */
+  /* any exercise may end with " ## explanation" (English), shown after answering: why the answer is right */
   SP.parseEx = (s) => {
+    if (typeof s !== 'string') return s;
+    const k = s.indexOf(' ## '); if (k < 0) return parseEx0(s);
+    const e = parseEx0(s.slice(0, k)); if (e) e.why = s.slice(k + 4).trim(); return e;
+  };
+  const parseEx0 = (s) => {
     if (typeof s === 'object') return s;
     const p = s.split('|'); const t = p[0].trim();
     if (t === 'f') { // fill: text with {ans/alt} blanks; optional trailing "|hint"

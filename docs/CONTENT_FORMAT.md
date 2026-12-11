@@ -40,6 +40,10 @@ alto/a = tall                            // "-o/a" is accepted as either form in
 | `tf` | true/false (Verdadero/Falso); `T` or `F` | `tf|Ana es de Madrid.|F` |
 | `c` | correct the error (typed) | `c|Yo es inglés.|Yo soy inglés.` |
 
+Any exercise can end with ` ## explanation` (English, markdown). It is shown after the learner answers, right or wrong.
+Add one whenever the answer depends on a rule that is not obvious from the question:
+`m|Which sentence uses «un poco» naturally?|*Es un poco tímido.|Es un poco guapo. ## *Un poco* goes with negative qualities.`
+
 Typed answers are compared case-insensitively, ignoring punctuation (¿?¡!.,). A missing accent is
 accepted with a warning unless the learner turns on strict accents. For `t`, give several common
 variants (with and without the subject pronoun, and so on). The learner can also override with "My answer was right too".

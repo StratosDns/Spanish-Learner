@@ -24,7 +24,7 @@ const add = (txt, where) => {
     seen.set(w, e);
   }
 };
-const exSpanish = (raw) => { const p = String(raw).replace(/\([^)]*\)/g, ' ').split('|'), t = p[0]; /* (notes) are English */ const ub = (x) => x.replace(/\{([^}]*)\}/g, (q, y) => y.split('/').join(' ')).replace(/\{|\}/g, '');
+const exSpanish = (raw) => { const p = String(raw).replace(/ ## .*$/, '').replace(/\([^)]*\)/g, ' ').split('|'), t = p[0]; /* (notes) are English */ const ub = (x) => x.replace(/\{([^}]*)\}/g, (q, y) => y.split('/').join(' ')).replace(/\{|\}/g, '');
   if (t === 'f') return ub(p[1] || '').replace(/\{([^}]*)\}/g, '$1'); if (t === 'o' || t === 'tf') return p[1]; if (t === 't' || t === 'c') return p.slice(2).join(' '); return ''; };
 Object.values(SP.units).forEach((u) => {
   const id = u.id;

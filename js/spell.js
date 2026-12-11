@@ -15,7 +15,7 @@
   const BASE = 'a al ante bajo con contra de del desde durante en entre hacia hasta mediante para por según sin sobre tras y e o u ni que qué pero sino aunque porque como cómo cuando cuándo donde dónde quien quién cual cuál cuanto cuánto si sí no ya muy más menos tan tanto también tampoco nunca siempre aquí allí ahí ahora hoy ayer mañana bien mal mucho poco nada algo alguien nadie todo todos el la los las lo un una unos unas mi mis tu tus su sus nuestro nuestra nuestros nuestras vuestro vuestra vuestros vuestras me te se nos os le les yo tú él ella usted nosotros nosotras vosotros vosotras ellos ellas ustedes este esta esto estos estas ese esa eso esos esas aquel aquella aquello aquellos aquellas otro otra otros otras mismo misma';
 
   function exSpanish(raw) { // the Spanish parts of an exercise string (never the wrong sentence of a correction)
-    const p = String(raw).replace(/\([^)]*\)/g, ' ').split('|'), t = p[0]; /* (notes) are English */
+    const p = String(raw).replace(/ ## .*$/, '').replace(/\([^)]*\)/g, ' ').split('|'), t = p[0]; /* (notes) are English */
     const extra = []; // blanks can sit inside a word ("explicár{selo}"): fill in the first answer, keep the others apart
     const unbrace = (s) => s.replace(/\{([^}]*)\}/g, (m, x) => { const alts = x.split('/'); extra.push(...alts.slice(1)); return alts[0]; }) + ' . ' + extra.join(' . ');
     if (t === 'f' || t === 'o' || t === 'tf') return unbrace(p[1] || '');

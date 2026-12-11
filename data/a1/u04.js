@@ -220,7 +220,7 @@ Possessives go **before** the noun. They agree with the **thing owned** (singula
         'm|My sister wears glasses: Mi hermana ___ gafas.|*lleva|es|tiene de',
         'm|She is tall: Ella ___ alta.|*es|tiene|lleva',
         'm|He has green eyes: ___ los ojos verdes.|*Tiene|Es|Lleva',
-        'm|Which is natural?|*Es un poco tímido.|Es un poco simpático.|Es un poco guapo.',
+        'm|Which sentence uses «un poco» the way Spanish speakers do?|*Es un poco tímido.|Es un poco simpático.|Es un poco guapo. ## *Un poco* (a bit) goes with **negative** qualities: *un poco tímido, perezoso, serio*. For positive ones say *bastante* or *muy*: *bastante simpático, muy guapo*.',
         'm|Which is correct?|*Mis tías son morenas.|Mis tías son morenos.|Mis tías es morenas.',
         't|My brother is tall and slim.|Mi hermano es alto y delgado.',
         't|She has long, curly hair.|Tiene el pelo largo y rizado.|Ella tiene el pelo largo y rizado.',
